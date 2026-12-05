@@ -9,7 +9,7 @@ pub struct Report {
     pub passed: bool,
     pub frames: u64,
     pub assertions: Vec<Assertion>,
-    pub events: Vec<GameEvent>,
+    pub events: Vec<LogEntry>,
 }
 
 #[derive(Debug, Serialize)]
@@ -21,7 +21,7 @@ pub struct Assertion {
 }
 
 #[derive(Debug, Serialize)]
-pub struct GameEvent {
+pub struct LogEntry {
     pub frame: u64,
     pub kind: String,
     pub detail: String,
@@ -45,7 +45,7 @@ impl Report {
     pub fn event(&mut self, kind: &str, detail: &str) {
         let frame = self.frames;
         let (kind, detail) = (kind.into(), detail.into());
-        self.events.push(GameEvent { frame, kind, detail });
+        self.events.push(LogEntry { frame, kind, detail });
     }
 
     /// Écrit le rapport JSON (crée le dossier si besoin).
