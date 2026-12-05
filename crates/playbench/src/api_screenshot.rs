@@ -33,8 +33,10 @@ fn screenshot(s: &Shared, path: &str) -> RhaiResult<()> {
 }
 
 /// Vrai si le jeu a le rendu (lancé avec `--window`).
+/// Vrai si le rendu tourne vraiment : sans GPU (`default_plugins(true)`), le
+/// `RenderPlugin` est présent mais n'a pas créé de sous-application de rendu.
 fn has_render(s: &Session) -> bool {
-    s.app.is_plugin_added::<bevy::render::RenderPlugin>()
+    s.app.get_sub_app(bevy::render::RenderApp).is_some()
 }
 
 /// Chemin de la capture prise à la première assertion échouée : à côté du rapport.

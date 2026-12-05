@@ -90,7 +90,7 @@ auteur pense à tester.
    ce que l'humain marque comme attendu
 
 ### 3. Marcher sur un vrai jeu (avant la comparaison de rapports : revue du 2026-12-05)
-6. [ ] Vue ASCII basée sur l'`Aabb` de Bevy (sprites texturés, meshes) au lieu de
+6. [x] Vue ASCII basée sur l'`Aabb` de Bevy (sprites texturés, meshes) au lieu de
    `Sprite::custom_size` ; repli si le rendu est absent
 7. [x] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
    friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`).
