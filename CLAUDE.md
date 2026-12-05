@@ -18,7 +18,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   - journal d'événements et rapport JSON
   - replay : `--record` enregistre les actions (`VirtualInput`) à chaque tick → script Rhai
   - côté jeu : `#[derive(Observable)]` (`#[observe(skip)]` pour masquer un champ)
-    puis `app.observe::<T>()` pour l'enregistrer.
+    puis `app.observe::<T>()` pour l'enregistrer ; lisible en Rhai via `.get("T")`.
 - `crates/playbench-derive` : proc-macro `#[derive(Observable)]`.
 - `crates/playbench-mcp` : serveur MCP (stdio) qui pilote le jeu via un canal local.
   Outils : `run_script`, `get_api_docs`, `snapshot`, `screenshot`.
@@ -54,6 +54,6 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 ## Feuille de route
 1. [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
    manuel (`actions/checkout` ne le gère pas)
-2. [ ] Contrat `world.rs` encore teinté plateformer (`StandingOn`, `Door`, `InRoom`) :
-   envisager de déplacer ces composants côté jeu
+2. [x] Contrat `world.rs` détaché du plateformer : `StandingOn`, `Door`, `InRoom` vivent
+   dans Dungeon Keys ; les scénarios les lisent via `get(comp)` (composants observables)
 3. [ ] Publier les crates : doc, exemples, `cargo publish`

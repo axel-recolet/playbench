@@ -30,7 +30,7 @@ fn deux_executions_donnent_le_meme_rapport() {
 #[test]
 fn sans_saut_le_joueur_n_atteint_pas_b() {
     let code = r#"spawn_player("room1/start"); press("right", 60); step(30);
-        assert(player().on_platform("B"), "sur B");"#;
+        assert(player().get("StandingOn") == "B", "sur B");"#;
     assert!(!run("sans_saut", code).passed);
 }
 
@@ -42,7 +42,8 @@ fn snapshot_apres_le_saut_decrit_la_salle() {
     let line = |name: &str| snap.lines().find(|l| l.starts_with(name)).unwrap_or_default();
     assert_eq!(line("B "), "B pos=(200,100) Collider{size=(160,20) one_way=true}", "{snap}");
     let player = line("player ");
-    assert!(player.starts_with("player pos=(200,126) Player StandingOn(B)"), "{snap}");
+    assert!(player.starts_with("player pos=(200,126) Player"), "{snap}");
+    assert!(player.contains("StandingOn(B)"), "{snap}");
     assert!(player.contains("Velocity((0,0))"), "{snap}");
 }
 
@@ -56,7 +57,7 @@ fn le_scenario_02_passe() {
 #[test]
 fn sans_la_cle_la_porte_reste_fermee_et_bloque() {
     let code = r#"spawn_player("room2/key_side"); walk_to("door_north");
-        assert(door("north").locked(), "verrouillée");
+        assert(entity("door_north").get("Door").locked, "verrouillée");
         assert(player().pos().x < 1440.0, "bloqué avant la porte");"#;
     let r = run("sans_cle", code);
     assert!(r.passed, "{}", r.summary());

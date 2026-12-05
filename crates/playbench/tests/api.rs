@@ -5,9 +5,22 @@
 use bevy::prelude::*;
 use playbench::prelude::*;
 
+/// Composants propres au faux jeu (hors contrat Playbench).
+#[derive(Component, Default, Observable)]
+struct StandingOn(Option<Entity>);
+
+#[derive(Component, Observable)]
+struct Door {
+    locked: bool,
+}
+
+#[derive(Component, Observable)]
+struct InRoom(String);
+
 fn fake_app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped()));
+    app.observe::<StandingOn>().observe::<Door>().observe::<InRoom>();
     app.insert_resource(PlayerSpawner(spawn));
     app.add_systems(Startup, |mut c: Commands| {
         c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
@@ -87,10 +100,11 @@ fn step_sans_entree_ne_deplace_pas() {
 }
 
 #[test]
-fn on_platform_reconnait_la_plateforme_nommee() {
-    let r = run(r#"spawn_player("start"); press("right", 5);
-        assert(player().on_platform("B"), "sur B");
-        assert(!player().on_platform("C"), "pas sur C");"#);
+fn player_get_lit_un_composant_du_jeu() {
+    let r = run(r#"spawn_player("start"); assert(player().get("StandingOn") == (), "en l'air");
+        press("right", 5);
+        assert(player().get("StandingOn") == "B", "sur B");
+        assert(player().get("InRoom") == "hall", "salle");"#);
     assert!(r.passed, "{}", r.summary());
 }
 
@@ -149,10 +163,10 @@ fn has_lit_l_inventaire_du_joueur() {
 }
 
 #[test]
-fn door_lit_l_etat_de_la_porte() {
-    let r = run(r#"assert(door("n").locked(), "verrouillée");"#);
+fn entity_get_lit_l_etat_d_une_porte() {
+    let r = run(r#"assert(entity("door_n").get("Door").locked, "verrouillée");"#);
     assert!(r.passed, "{}", r.summary());
-    assert!(!run(r#"door("absente").locked();"#).passed);
+    assert!(!run(r#"entity("absente").get("Door");"#).passed);
 }
 
 #[test]
@@ -216,12 +230,6 @@ fn walk_to_s_arrete_si_le_joueur_est_renvoye_en_arriere() {
     let r = run(r#"spawn_player("start"); walk_to("deep"); assert(player().pos().x == 5.0, "x");"#);
     assert!(r.passed, "{}", r.summary());
     assert_eq!(r.frames, 25);
-}
-
-#[test]
-fn room_donne_la_salle_du_joueur() {
-    let r = run(r#"spawn_player("start"); assert(player().room() == "hall", "salle");"#);
-    assert!(r.passed, "{}", r.summary());
 }
 
 #[test]

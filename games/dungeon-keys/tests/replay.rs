@@ -33,5 +33,6 @@ fn une_partie_enregistree_se_rejoue_sur_le_jeu() {
     replay.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped(), GamePlugin));
     let r = run_script(replay, "replay", &script);
     assert!(r.passed, "{}\n{script}", r.summary());
-    assert_eq!(r.assertions.len(), 4, "x, y, PV, salle");
+    assert_eq!(r.assertions.len(), 5, "x, y, PV, StandingOn, InRoom");
+    assert!(script.contains(r#"player().get("InRoom") == "room1""#), "{script}");
 }

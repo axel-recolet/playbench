@@ -67,11 +67,44 @@ fn snapshot_rhai_renvoie_le_texte_et_l_ajoute_au_rapport() {
 }
 
 #[test]
-fn inventaire_et_porte_apparaissent_dans_le_snapshot() {
+fn inventaire_apparait_dans_le_snapshot() {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped()));
     let inv = Inventory(vec!["a".into(), "b".into()]);
-    app.world_mut().spawn((Name::new("bag"), inv, Door { locked: true }, Transform::default()));
+    app.world_mut().spawn((Name::new("bag"), inv, Transform::default()));
     let snap = snapshot(app.world_mut());
-    assert_eq!(snap, "bag pos=(0,0) Inventory([a,b]) Door{locked=true}", "{snap}");
+    assert_eq!(snap, "bag pos=(0,0) Inventory([a,b])", "{snap}");
+}
+
+fn check(code: &str) {
+    let (app, _) = world();
+    let r = run_script(app, "t", code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn get_lit_les_champs_nommes_en_map() {
+    check(r#"let s = entity("hero").get("Stats");
+        assert(s.hp == 3, "hp"); assert(s.speed == 1.5, "speed");
+        assert(!s.contains("_secret"), "champ masqué absent");"#);
+}
+
+#[test]
+fn get_unit_struct_vaut_vrai_et_composant_absent_unit() {
+    check(r#"assert(entity("hero").get("Hero") == true, "présent");
+        assert(entity("B").get("Hero") == (), "absent");"#);
+}
+
+#[test]
+fn get_tuple_struct_donne_un_tableau_et_l_entite_par_son_nom() {
+    check(r#"let t = entity("hero").get("Target");
+        assert(t[0] == "B", "entité"); assert(t[1].x == 0.25, "vec2"); assert(t[2] == true, "bool");"#);
+}
+
+#[test]
+fn get_composant_non_observe_est_une_erreur() {
+    let (app, _) = world();
+    let r = run_script(app, "t", r#"entity("hero").get("Inconnu");"#);
+    let err = r.events.iter().find(|e| e.kind == "script_error").expect("erreur attendue");
+    assert!(err.detail.contains("Inconnu"), "{}", err.detail);
 }

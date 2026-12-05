@@ -14,12 +14,18 @@ const DOOR_SIZE: Vec2 = Vec2::new(20.0, 120.0);
 #[derive(Component)]
 pub struct Key;
 
+/// Porte, nommée `door_<nom>` (ex. `"door_north"`).
+#[derive(Component, Debug, Observable)]
+pub struct Door {
+    pub locked: bool,
+}
+
 /// Clé nécessaire pour ouvrir la porte.
 #[derive(Component)]
 pub struct Lock(pub String);
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Startup, setup)
+    app.observe::<Door>().add_systems(Startup, setup)
         .add_systems(FixedUpdate, (pick_up_keys, open_doors).after(move_player));
 }
 

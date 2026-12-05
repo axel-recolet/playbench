@@ -1,6 +1,7 @@
 //! Salle 1 : un sol, une plateforme one-way "B", un point d'apparition.
 
 use crate::life::RespawnAt;
+use crate::rooms::InRoom;
 use crate::physics::{Aabb, Solid};
 use bevy::prelude::*;
 use playbench::prelude::*;
@@ -18,10 +19,15 @@ pub struct Collider {
 #[derive(Component, Default, Observable)]
 pub struct Velocity(pub Vec2);
 
+/// Plateforme sur laquelle se tient le joueur (entité nommée via `Name`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct StandingOn(pub Option<Entity>);
+
 pub fn plugin(app: &mut App) {
     app.insert_resource(PlayerSpawner(spawn_player))
         .observe::<Collider>()
         .observe::<Velocity>()
+        .observe::<StandingOn>()
         .add_systems(Startup, setup)
         .add_systems(PostStartup, spawn_for_human);
 }
