@@ -10,13 +10,14 @@ pub mod movement;
 pub mod physics;
 pub mod room2;
 pub mod room3;
+pub mod room4;
 
 /// Logique du jeu, indépendante du rendu.
 pub struct GamePlugin;
 
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((actions::plugin, level::plugin, movement::plugin, room2::plugin, room3::plugin));
+        app.add_plugins((actions::plugin, level::plugin, movement::plugin, room2::plugin, room3::plugin, room4::plugin));
     }
 }
 

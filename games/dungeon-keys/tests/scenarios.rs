@@ -41,7 +41,7 @@ fn snapshot_apres_le_saut_decrit_la_salle() {
     let snap = &r.events.last().unwrap().detail;
     let line = |name: &str| snap.lines().find(|l| l.starts_with(name)).unwrap_or_default();
     assert_eq!(line("B "), "B pos=(200,100) Collider{size=(160,20) one_way=true}", "{snap}");
-    assert!(line("player ").starts_with("player pos=(200,126) Player StandingOn(B) Inventory([]) Velocity((0,0))"), "{snap}");
+    assert!(line("player ").starts_with("player pos=(200,126) Player StandingOn(B) Inventory([]) Health{hp=3} Velocity((0,0))"), "{snap}");
 }
 
 #[test]
@@ -72,5 +72,21 @@ fn une_poussee_trop_breve_ne_deplace_pas_la_caisse() {
     let code = r#"spawn_player("room3/start"); walk_to("crate_a"); press("right", 3);
         assert(entity("crate_a").cell().x == 6, "pas bougé");"#;
     let r = run("poussee_breve", code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn le_scenario_04_passe() {
+    let code = std::fs::read_to_string("../../scenarios/04_patrol.rhai").unwrap();
+    let r = run("04_patrol.rhai", &code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn sans_sauter_le_contact_coute_un_pv_puis_un_autre_au_retour() {
+    let code = r#"spawn_player("room4/start"); step(150);
+        assert(player().hp() == 2, "un seul PV perdu au passage");
+        step(150); assert(player().hp() == 1, "touché au retour de patrouille");"#;
+    let r = run("sans_saut", code);
     assert!(r.passed, "{}", r.summary());
 }
