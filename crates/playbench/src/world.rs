@@ -22,6 +22,13 @@ pub struct Door {
     pub locked: bool,
 }
 
+/// Case d'une entité sur la grille du jeu (ex. caisse à pousser).
+#[derive(Component, Default, Debug, Clone, Copy, PartialEq, Eq, Observable)]
+pub struct Cell {
+    pub x: i32,
+    pub y: i32,
+}
+
 /// Point d'apparition, désigné par son `Name` (ex. `"room1/start"`).
 #[derive(Component, Default, Debug)]
 pub struct SpawnPoint;

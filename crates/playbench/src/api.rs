@@ -33,6 +33,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("pos", |p: &mut PlayerHandle| pos(&p.0));
     engine.register_fn("on_platform", |p: &mut PlayerHandle, name: &str| on_platform(&p.0, name));
     crate::api_room::register(&mut engine, session);
+    crate::api_entity::register(&mut engine, session);
     engine
 }
 

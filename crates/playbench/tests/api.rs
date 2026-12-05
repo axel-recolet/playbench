@@ -16,6 +16,7 @@ fn fake_app() -> App {
         for (name, x) in [("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
             c.spawn((Name::new(name), Transform::from_xyz(x, 0.0, 0.0)));
         }
+        c.spawn((Name::new("box"), Cell { x: 3, y: 0 }, Transform::from_xyz(40.0, 0.0, 0.0)));
         c.spawn((Name::new("door_n"), Door { locked: true }, Transform::default()));
     });
     app.add_systems(FixedUpdate, (walk, run_away));
@@ -137,4 +138,17 @@ fn door_lit_l_etat_de_la_porte() {
     let r = run(r#"assert(door("n").locked(), "verrouillée");"#);
     assert!(r.passed, "{}", r.summary());
     assert!(!run(r#"door("absente").locked();"#).passed);
+}
+
+#[test]
+fn entity_donne_la_position_et_la_case() {
+    let r = run(r#"assert(entity("box").pos().x == 40.0, "x");
+        assert(entity("box").cell().x == 3, "case x"); assert(entity("box").cell().y == 0, "case y");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn entity_inconnue_ou_sans_case_est_une_erreur() {
+    assert!(!run(r#"entity("nulle_part").pos();"#).passed);
+    assert!(!run(r#"entity("K").cell();"#).passed);
 }

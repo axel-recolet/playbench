@@ -31,6 +31,10 @@ le jeu plante avant d'écrire le rapport).
 - `door(name)` → `.locked()` : vrai si la porte `door_<name>` est verrouillée
   (ex. `door("north")` → entité `door_north`). Erreur si la porte n'existe pas.
 
+- `entity(name)` → `.pos()` : map `#{x, y}` (flottants, centre) de l'entité nommée.
+- `entity(name)` → `.cell()` : map `#{x, y}` (entiers) de sa case sur la grille
+  (composant `Cell`, ex. caisses). Erreur si l'entité n'existe pas ou n'a pas de case.
+
 ## État sémantique
 - `snapshot()` : texte compact, une ligne par entité nommée portant un composant
   observable, triées par nom. Renvoyé au script et ajouté au rapport (événement `snapshot`).
@@ -53,4 +57,4 @@ le jeu plante avant d'écrire le rapport).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté
-`player().hp()`, `.room()`, `entity(name)`, action `"interact"`.
+`player().hp()`, `.room()`, action `"interact"`.
