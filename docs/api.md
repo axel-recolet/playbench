@@ -98,7 +98,9 @@ assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");
 ## Rapport
 - JSON dans `target/playbench/report.json` (ou `$PLAYBENCH_REPORT`) : `scenario`, `passed`, `frames`,
   `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`frame`, `kind`, `detail` :
-  événements du jeu, `script_error`, `snapshot`).
+  événements du jeu, `script_error`, `snapshot`, `screenshot`). JSON compact, champs vides omis.
+  Événements identiques consécutifs regroupés : `count` (répétitions) et `last_frame`.
+  Au plus 100 événements : les plus anciens sont retirés et comptés dans `events_dropped`.
 - stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec ;
   en cas d'échec, aussi les 5 derniers événements du jeu (les snapshots n'y figurent pas).
 - Code de sortie non nul si une assertion échoue ou si le script plante.

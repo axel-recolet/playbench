@@ -10,6 +10,20 @@ pub struct Report {
     pub frames: u64,
     pub assertions: Vec<Assertion>,
     pub events: Vec<LogEntry>,
+    /// Événements les plus anciens retirés du journal (plafond `MAX_EVENTS`).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub events_dropped: u64,
+}
+
+/// Nombre maximal d'événements gardés : le rapport reste court.
+pub const MAX_EVENTS: usize = 100;
+
+fn is_zero(n: &u64) -> bool {
+    *n == 0
+}
+
+fn is_one(n: &u32) -> bool {
+    *n == 1
 }
 
 #[derive(Debug, Serialize)]
@@ -17,6 +31,7 @@ pub struct Assertion {
     pub frame: u64,
     pub expr: String,
     pub ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
 }
 
@@ -25,6 +40,12 @@ pub struct LogEntry {
     pub frame: u64,
     pub kind: String,
     pub detail: String,
+    /// Répétitions consécutives regroupées (omis si 1).
+    #[serde(skip_serializing_if = "is_one")]
+    pub count: u32,
+    /// Frame de la dernière répétition (omis si aucune).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_frame: Option<u64>,
 }
 
 impl Report {
@@ -41,11 +62,21 @@ impl Report {
         self.event("script_error", detail);
     }
 
-    /// Ajoute un événement au journal.
+    /// Ajoute un événement au journal : une répétition du précédent est regroupée,
+    /// et au-delà de `MAX_EVENTS` les plus anciens sont retirés.
     pub fn event(&mut self, kind: &str, detail: &str) {
         let frame = self.frames;
+        if let Some(last) = self.events.last_mut().filter(|e| e.kind == kind && e.detail == detail) {
+            last.count += 1;
+            last.last_frame = Some(frame);
+            return;
+        }
         let (kind, detail) = (kind.into(), detail.into());
-        self.events.push(LogEntry { frame, kind, detail });
+        self.events.push(LogEntry { frame, kind, detail, count: 1, last_frame: None });
+        if self.events.len() > MAX_EVENTS {
+            self.events.remove(0);
+            self.events_dropped += 1;
+        }
     }
 
     /// Les `n` derniers événements du jeu (hors snapshots et erreurs), une ligne chacun.
@@ -63,7 +94,7 @@ impl Report {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        std::fs::write(path, serde_json::to_string_pretty(self)?)
+        std::fs::write(path, serde_json::to_string(self)?)
     }
 
     /// Résumé court pour stdout (quelques lignes, lisible par un agent).
@@ -135,6 +166,40 @@ mod tests {
         let mut r = report();
         r.record("ok", true);
         assert_eq!(r.summary(), "PASS s.rhai (90 frames, 1/1 assertions)");
+    }
+
+    #[test]
+    fn evenements_identiques_consecutifs_regroupes() {
+        let mut r = report();
+        for f in 10..13 {
+            r.frames = f;
+            r.event("hit", "spikes");
+        }
+        r.event("death", "");
+        r.event("hit", "spikes");
+        assert_eq!(r.events.len(), 3);
+        assert_eq!((r.events[0].frame, r.events[0].count, r.events[0].last_frame), (10, 3, Some(12)));
+        assert_eq!(r.events[2].count, 1);
+    }
+
+    #[test]
+    fn journal_plafonne_en_gardant_les_plus_recents() {
+        let mut r = report();
+        for i in 0..MAX_EVENTS + 5 {
+            r.event("tick", &i.to_string());
+        }
+        assert_eq!(r.events.len(), MAX_EVENTS);
+        assert_eq!(r.events_dropped, 5);
+        assert_eq!(r.events[0].detail, "5");
+    }
+
+    #[test]
+    fn json_compact_sans_champs_vides() {
+        let mut r = report();
+        r.record("ok", true);
+        r.event("hit", "x");
+        let json = serde_json::to_string(&r).unwrap();
+        assert!(!json.contains("null") && !json.contains("count") && !json.contains("events_dropped"), "{json}");
     }
 }
 
