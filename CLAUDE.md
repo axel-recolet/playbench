@@ -25,7 +25,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 - `games/dungeon-keys` : jeu test 2D (puzzle-plateformer à clés). Chaque salle teste une
   fonctionnalité de l'outil. Ce n'est PAS un produit : il sert à stresser Playbench.
 - `scenarios/` : scénarios Rhai, qui servent aussi de tests de non-régression (tous
-  exécutés par `cargo test` et en CI, `.github/workflows/ci.yml`).
+  exécutés par `cargo test`, test `tous_les_scenarios_passent`).
 
 ## Conventions
 - Rust édition 2024, `cargo clippy -- -D warnings` propre.
@@ -48,5 +48,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
 
 ## Feuille de route
-1. [ ] Brancher Playbench sur un second jeu pour valider l'API hors de Dungeon Keys
-2. [ ] Publier les crates : doc, exemples, `cargo publish`
+1. [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
+   manuel (`actions/checkout` ne le gère pas)
+2. [ ] Brancher Playbench sur un second jeu pour valider l'API hors de Dungeon Keys
+3. [ ] Publier les crates : doc, exemples, `cargo publish`
