@@ -39,9 +39,9 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 - `cargo run -p playbench-mcp` : lancer le serveur MCP
 
 ## Feuille de route
-1. [ ] Temps déterministe + injection d'entrées
-2. [ ] Moteur Rhai + `press`, `step`, `player()`, `assert`
-3. [ ] Rapport JSON + CLI
+1. [x] Temps déterministe + injection d'entrées
+2. [x] Moteur Rhai + `press`, `step`, `player()`, `assert`
+3. [x] Rapport JSON + CLI
 4. [ ] État sémantique (`Observable`) + `snapshot`
 5. [ ] Serveur MCP (`run_script`, `get_api_docs`)
 6. [ ] Salles 1 à 6 du jeu test, chacune avec son scénario

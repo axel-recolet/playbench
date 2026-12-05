@@ -9,7 +9,7 @@ use std::time::Duration;
 pub const FRAME: Duration = Duration::from_nanos(16_666_667);
 
 /// Mode d'exécution du temps.
-#[derive(Resource, Default, Debug, PartialEq, Eq)]
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TimeMode {
     /// Temps normal (jeu joué par un humain).
     #[default]

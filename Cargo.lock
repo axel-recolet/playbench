@@ -2578,6 +2578,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "playbench",
+ "serde_json",
 ]
 
 [[package]]

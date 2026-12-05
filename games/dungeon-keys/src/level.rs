@@ -1,0 +1,57 @@
+//! Salle 1 : un sol, une plateforme one-way "B", un point d'apparition.
+
+use crate::physics::{Aabb, Solid};
+use bevy::prelude::*;
+use playbench::prelude::*;
+
+pub const PLAYER_SIZE: Vec2 = Vec2::splat(32.0);
+
+/// Obstacle de collision, avec sa taille.
+#[derive(Component)]
+pub struct Collider {
+    pub size: Vec2,
+    pub one_way: bool,
+}
+
+/// Vitesse du joueur.
+#[derive(Component, Default)]
+pub struct Velocity(pub Vec2);
+
+pub fn plugin(app: &mut App) {
+    app.insert_resource(PlayerSpawner(spawn_player))
+        .add_systems(Startup, setup);
+}
+
+fn setup(mut commands: Commands) {
+    commands.spawn(Camera2d);
+    block(&mut commands, "ground", Vec2::new(0.0, -10.0), Vec2::new(2000.0, 20.0), false);
+    block(&mut commands, "B", Vec2::new(200.0, 100.0), Vec2::new(160.0, 20.0), true);
+    commands.spawn((Name::new("room1/start"), SpawnPoint, Transform::from_xyz(0.0, 16.0, 0.0)));
+}
+
+fn block(commands: &mut Commands, name: &str, at: Vec2, size: Vec2, one_way: bool) {
+    commands.spawn((
+        Name::new(name.to_owned()),
+        Collider { size, one_way },
+        Transform::from_translation(at.extend(0.0)),
+        Sprite::from_color(Color::srgb(0.4, 0.4, 0.4), size),
+    ));
+}
+
+/// Fait apparaître le joueur (appelé par Playbench ou au démarrage du jeu).
+pub fn spawn_player(world: &mut World, at: Vec2) {
+    world.spawn((
+        Name::new("player"),
+        Player,
+        StandingOn::default(),
+        Velocity::default(),
+        Transform::from_translation(at.extend(1.0)),
+        Sprite::from_color(Color::srgb(0.9, 0.3, 0.2), PLAYER_SIZE),
+    ));
+}
+
+/// Collider d'une entité sous forme de `Solid`.
+pub fn solid(t: &Transform, c: &Collider) -> Solid {
+    let aabb = Aabb { center: t.translation.truncate(), size: c.size };
+    Solid { aabb, one_way: c.one_way }
+}
