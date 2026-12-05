@@ -15,6 +15,7 @@ fn les_ticks_identiques_sont_compresses() {
     let rec = Recording {
         spawn: "room1/start".into(),
         ticks: ticks(&[(&[], 10), (&["right"], 60), (&["jump", "right"], 1), (&["right", "jump"], 2)]),
+        ..Default::default()
     };
     let end = FinalState { pos: Vec2::new(200.0, 126.004), observed: vec![] };
     let script = to_script(&rec, &end);
@@ -27,7 +28,7 @@ fn les_ticks_identiques_sont_compresses() {
 
 #[test]
 fn l_etat_final_est_propose_en_commentaire_pas_verifie() {
-    let rec = Recording { spawn: "s".into(), ticks: vec![] };
+    let rec = Recording { spawn: "s".into(), ..Default::default() };
     let end = FinalState { pos: Vec2::new(200.0, 126.004), observed: vec![] };
     let script = to_script(&rec, &end);
     assert!(script.contains(r#"// assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");"#), "{script}");
@@ -36,7 +37,7 @@ fn l_etat_final_est_propose_en_commentaire_pas_verifie() {
 
 #[test]
 fn composants_finaux_proposes_en_commentaire() {
-    let rec = Recording { spawn: "s".into(), ticks: vec![] };
+    let rec = Recording { spawn: "s".into(), ..Default::default() };
     let observed = vec![("InRoom".into(), r#""room4""#.into()), ("Armed".into(), "true".into())];
     let end = FinalState { pos: Vec2::ZERO, observed };
     let script = to_script(&rec, &end);

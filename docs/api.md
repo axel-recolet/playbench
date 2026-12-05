@@ -136,8 +136,11 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 ## Replay
 `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` ouvre le jeu : on joue au
 clavier (un tick fixe par frame), et à la fermeture de la fenêtre le script de replay
-est écrit. Il contient `spawn_player(point)`, les entrées compressées (`step` si rien
-n'est tenu, `press` pour une action, `hold` pour plusieurs). Un replay **reproduit**, il
+est écrit. Il contient `spawn_player(point)` (si le joueur est apparu sur un point
+d'apparition), les entrées compressées (`step` si rien n'est tenu, `press` pour une
+action, `hold` pour plusieurs). Entrées enregistrées : les actions que le jeu recopie
+dans `VirtualInput` ; s'il n'en recopie aucune (jeu qui lit le clavier directement,
+comme Breakout), les touches pressées (`press("ArrowLeft", 12)`). Un replay **reproduit**, il
 ne vérifie rien d'office : l'état final (position à 0,01 près, composants observés du
 joueur à valeur simple) est proposé en assertions **commentées**, à décommenter pour ce
 qui est réellement attendu.

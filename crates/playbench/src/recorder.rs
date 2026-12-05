@@ -25,16 +25,25 @@ pub(crate) fn plugin(app: &mut App, path: PathBuf) {
 fn record_tick(
     mut rec: ResMut<Recording>,
     input: Res<VirtualInput>,
+    keys: Option<Res<ButtonInput<KeyCode>>>,
     players: Query<&Transform, With<Player>>,
     points: Query<(&Name, &Transform), With<SpawnPoint>>,
 ) {
     let Some(player) = players.iter().next() else { return };
-    if rec.spawn.is_empty() {
+    if rec.ticks.is_empty() {
         let at = player.translation.truncate();
         let point = points.iter().find(|(_, t)| t.translation.truncate() == at);
-        rec.spawn = point.map_or("spawn".into(), |(n, _)| n.as_str().into());
+        rec.spawn = point.map_or(String::new(), |(n, _)| n.as_str().into());
     }
     rec.ticks.push(input.held.clone());
+    rec.keys.push(keys.map_or(vec![], |k| k.get_pressed().filter_map(key_name).collect()));
+}
+
+/// Nom d'une touche rejouable (variante simple de `KeyCode`, ex. `"ArrowLeft"`).
+fn key_name(k: &KeyCode) -> Option<String> {
+    use bevy::reflect::enums::Enum;
+    let name = k.variant_name();
+    crate::keyboard::key_code(name).map(|_| name.to_owned())
 }
 
 fn write_on_exit(world: &mut World, mut done: Local<bool>) {

@@ -13,6 +13,7 @@ moins de changements possible : les lignes marquées « Playbench » dans `src/m
 | 6 | Pas de vue ASCII : sprites dimensionnés par `Transform::scale`, pas `custom_size` | aucun | point 6 de la feuille de route |
 | 7 | Le pas fixe du jeu (64 Hz) est remplacé par celui de Playbench (60 Hz) | aucun (le jeu change un peu) | à décider |
 | 8 | Journaux bruyants sans fenêtre (rendu absent) | aucun | **corrigée** : masqués par `default_plugins(true)` |
+| 10 | `--record` n'enregistrait que `VirtualInput` (replay vide) et écrivait `spawn_player("spawn")` sans point d'apparition | aucun | **corrigée** : touches enregistrées si aucune action, pas de `spawn_player` sans point |
 | 9 | `explore` suppose un joueur qui découvre l'espace : la raquette fait des allers-retours | `stall: 0` dans le scénario | à documenter (fait) |
 
 Les changements d'API Bevy 0.17 → 0.20 (`bevy::shape`, `FontSize::Px`) et le retrait
@@ -26,3 +27,4 @@ le côté, `check_for_collisions` ne réfléchit que la vitesse en x : la balle 
 descendre, passe sous la raquette et y reste coincée plus de 100 frames, en zigzag
 entre la raquette et le sol. Trouvé par l'invariant « balle pas enfoncée dans la
 raquette » sous `explore`, sur 7 graines sur 10.
+Jouer : `cargo run -p breakout` (flèches gauche/droite). Enregistrer une partie : `cargo run -p breakout -- --record games/breakout/scenarios/rec.rhai`.
