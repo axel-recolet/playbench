@@ -27,14 +27,15 @@ impl Plugin for GamePlugin {
     }
 }
 
-/// Construit l'application : fenêtrée pour jouer, sans fenêtre pour un scénario.
-pub fn app(scenario: Option<PathBuf>, headless: bool) -> App {
+/// Construit l'application : fenêtrée pour jouer (et éventuellement enregistrer
+/// la partie dans `record`), sans fenêtre pour un scénario.
+pub fn app(scenario: Option<PathBuf>, record: Option<PathBuf>, headless: bool) -> App {
     let mut app = App::new();
     if headless {
         app.add_plugins(MinimalPlugins);
     } else {
         app.add_plugins(DefaultPlugins);
     }
-    app.add_plugins((PlaybenchPlugin { scenario, stepped: false }, GamePlugin));
+    app.add_plugins((PlaybenchPlugin { scenario, record, ..default() }, GamePlugin));
     app
 }

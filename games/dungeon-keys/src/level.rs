@@ -42,9 +42,9 @@ pub fn block(commands: &mut Commands, name: &str, at: Vec2, size: Vec2, one_way:
     ));
 }
 
-/// En temps réel (partie humaine), le joueur apparaît seul au départ.
+/// Partie humaine (enregistrée ou non) : le joueur apparaît seul au départ.
 fn spawn_for_human(world: &mut World) {
-    if *world.resource::<TimeMode>() == TimeMode::RealTime {
+    if world.resource::<TimeMode>().reads_keyboard() {
         spawn_player(world, Vec2::new(0.0, 16.0));
     }
 }

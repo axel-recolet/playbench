@@ -16,6 +16,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   - état sémantique (composants annotés `#[derive(Observable)]` → résumé lisible)
   - moteur Rhai + API de scénario
   - journal d'événements et rapport JSON
+  - replay : `--record` enregistre les actions (`VirtualInput`) à chaque tick → script Rhai
   - côté jeu : `#[derive(Observable)]` (`#[observe(skip)]` pour masquer un champ)
     puis `app.observe::<T>()` pour l'enregistrer.
 - `crates/playbench-derive` : proc-macro `#[derive(Observable)]`.
@@ -39,6 +40,8 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 ## Commandes utiles
 - `cargo run -p dungeon-keys` : lancer le jeu
 - `cargo run -p dungeon-keys -- --playbench scenarios/01_jump.rhai` : exécuter un scénario
+- `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` : jouer au clavier et écrire
+  le script de replay à la fermeture
 - `cargo run -p playbench-mcp` : lancer le serveur MCP (stdio, rmcp). Chaque `run_script`
   lance un processus du jeu : commande `$PLAYBENCH_GAME`
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
@@ -50,4 +53,4 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 4. [x] État sémantique (`Observable`) + `snapshot`
 5. [x] Serveur MCP (`run_script`, `get_api_docs`)
 6. [x] Salles 1 à 6 du jeu test, chacune avec son scénario
-7. [ ] Replay : enregistrer une session → script Rhai
+7. [x] Replay : enregistrer une session → script Rhai
