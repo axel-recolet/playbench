@@ -1,5 +1,7 @@
 //! Replay : une session jouée (actions tenues à chaque tick) devient un script
-//! Rhai qui la rejoue à l'identique, suivi d'assertions sur l'état final.
+//! Rhai qui la rejoue à l'identique. Un replay sert à reproduire, pas à vérifier :
+//! l'état final est proposé en assertions commentées, à décommenter pour ce qui
+//! est réellement attendu.
 
 use crate::observe::num;
 use bevy::prelude::*;
@@ -11,24 +13,25 @@ pub struct Recording {
     pub ticks: Vec<Vec<String>>,
 }
 
-/// État final du joueur, transformé en assertions de non-régression.
+/// État final du joueur, proposé en assertions commentées.
 pub struct FinalState {
     pub pos: Vec2,
     /// Composants observés du joueur : `(nom, littéral Rhai)`.
     pub observed: Vec<(String, String)>,
 }
 
-/// Génère le script Rhai qui rejoue `rec` et vérifie `end`.
+/// Génère le script Rhai qui rejoue `rec` et propose `end` en commentaires.
 pub fn to_script(rec: &Recording, end: &FinalState) -> String {
     let mut out = format!("// Session enregistrée par Playbench ({} frames).\n", rec.ticks.len());
     out += &format!("spawn_player({:?});\n", rec.spawn);
     for (held, n) in runs(&rec.ticks) {
         out += &input_line(&held, n);
     }
+    out += "// État final : décommenter ce qui est réellement attendu.\n";
     out += &pos_assert("x", end.pos.x);
     out += &pos_assert("y", end.pos.y);
     for (name, value) in &end.observed {
-        out += &format!("assert(player().get({name:?}) == {value}, \"{name} final\");\n");
+        out += &format!("// assert(player().get({name:?}) == {value}, \"{name} final\");\n");
     }
     out
 }
@@ -60,7 +63,7 @@ fn input_line(held: &[String], n: usize) -> String {
 fn pos_assert(axis: &str, v: f32) -> String {
     let (lo, hi) = (v - 0.01, v + 0.01);
     format!(
-        "assert(player().pos().{axis} > {lo:.2} && player().pos().{axis} < {hi:.2}, \"{axis} final = {}\");\n",
+        "// assert(player().pos().{axis} > {lo:.2} && player().pos().{axis} < {hi:.2}, \"{axis} final = {}\");\n",
         num(v)
     )
 }

@@ -79,7 +79,7 @@ auteur pense à tester.
    positif restant : la fin du niveau est signalée « bloqué ».
 
 ### 2. Des tests de non-régression qui survivent aux changements
-4. [ ] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus
+4. [x] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus
    générer d'assertions exactes sur tout l'état final (position, `RespawnAt`…), seulement
    ce que l'humain marque comme attendu
 5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario
