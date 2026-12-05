@@ -23,6 +23,10 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`, `"interact"` (actionner un levier au contact).
 - `hold(actions, frames)` : comme `press`, mais maintient plusieurs actions à la fois
   (ex. `hold(["right", "jump"], 3)`).
+- Jeux qui lisent le clavier directement (`ButtonInput<KeyCode>`) : une action nommée
+  comme une variante de `KeyCode` (`"ArrowLeft"`, `"Space"`, `"KeyA"`…) presse cette
+  touche tant qu'elle est tenue (`just_pressed` au premier frame). Deux appuis
+  distincts doivent être séparés d'au moins une frame relâchée.
 - `hold_until(actions, cond, max)` : maintient `actions` jusqu'à ce que la closure `cond`
   soit vraie, puis les relâche ; renvoie le nombre de frames. Erreur après `max` frames
   (actions relâchées quand même). Ex. : `hold_until(["up"], || player().get("Inventory").contains("apple"), 120);`
@@ -54,9 +58,10 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   (composant `Cell`, ex. caisses). Erreur si l'entité n'existe pas ou n'a pas de case.
 
 ## UI
-- `entities_with(comp)` : tableau des entités **nommées** portant le composant observé
-  `comp`, triées par nom (mêmes méthodes que `entity`, plus `name()`). Erreur si `comp`
-  n'est pas observé. Ex. : `invariant("caisses dans la salle 3", || entities_with("Crate").all(|c| c.pos().x < 2800.0));`
+- `entities_with(comp)` : tableau des entités portant le composant observé `comp` :
+  nommées d'abord (triées par nom), puis sans nom (par identifiant). Mêmes méthodes que
+  `entity`, plus `name()` (nom, ou identifiant comme `"12v0"`). Erreur si `comp` n'est
+  pas observé. Ex. : `invariant("caisses dans la salle 3", || entities_with("Crate").all(|c| c.pos().x < 2800.0));`
 - `ui_text(name)` : texte du nœud d'UI nommé (ex. `ui_text("hud/hp") == "PV 3"`).
   Erreur si le nœud n'existe pas ou n'a pas de texte.
 

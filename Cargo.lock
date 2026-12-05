@@ -2084,6 +2084,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "breakout"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "playbench",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

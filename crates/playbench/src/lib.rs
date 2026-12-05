@@ -17,15 +17,18 @@ mod api_time;
 pub mod ascii;
 mod explore;
 pub mod input;
+pub mod keyboard;
 pub mod observe;
 pub mod record;
 pub mod report;
 mod recorder;
 mod script;
+mod setup;
 pub mod time;
 pub mod world;
 
 pub use script::run_script;
+pub use setup::default_plugins;
 /// Réexporté pour le code généré par `#[derive(Observable)]`.
 pub use rhai;
 
@@ -48,6 +51,8 @@ pub struct PlaybenchPlugin {
     pub stepped: bool,
     /// Enregistre la partie humaine et écrit le script de replay ici à la sortie.
     pub record: Option<PathBuf>,
+    /// Scénario affiché dans une fenêtre (`--window`).
+    pub window: bool,
 }
 
 impl PlaybenchPlugin {
@@ -67,6 +72,7 @@ impl Plugin for PlaybenchPlugin {
             recorder::plugin(app, path);
         } else if self.stepped || self.scenario.is_some() {
             time::enable_stepped(app, time::TimeMode::Stepped);
+            keyboard::plugin(app);
         } else {
             app.init_resource::<time::TimeMode>();
         }

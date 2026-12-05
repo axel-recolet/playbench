@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/playbench", "crates/playbench-derive", "crates/playbench-mcp", "games/dungeon-keys", "games/orchard"]
+members = ["crates/playbench", "crates/playbench-derive", "crates/playbench-mcp", "games/dungeon-keys", "games/orchard", "games/breakout"]
 
 [workspace.package]
 edition = "2024"

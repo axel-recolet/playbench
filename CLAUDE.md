@@ -29,6 +29,11 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 - `games/orchard` : second jeu test (vue de dessus, cueillette), sans plateformes, portes
   ni salles : vérifie que l'API ne dépend pas de Dungeon Keys. Scénarios dans
   `games/orchard/scenarios/`.
+- `games/breakout` : exemple officiel de Bevy (non écrit par nous), branché en quelques
+  lignes marquées « Playbench » ; frictions et bug trouvé dans `games/breakout/FRICTIONS.md`.
+- Brancher un jeu : `let pb = PlaybenchPlugin::from_args(std::env::args());` puis
+  `app.add_plugins(playbench::default_plugins(pb.headless())).add_plugins(pb)` ; les
+  actions nommées comme des `KeyCode` pressent les touches (pas de couche d'actions).
 - `scenarios/` : scénarios Rhai, qui servent aussi de tests de non-régression (tous
   exécutés par `cargo test`, test `tous_les_scenarios_passent`).
 
@@ -47,6 +52,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 - `cargo run -p dungeon-keys` : lancer le jeu
 - `cargo run -p dungeon-keys -- --playbench scenarios/01_jump.rhai` : exécuter un scénario
 - `cargo run -p orchard -- --playbench games/orchard/scenarios/01_harvest.rhai` : second jeu
+- `cargo run -p breakout -- --playbench games/breakout/scenarios/01_explore.rhai` : jeu tiers
 - `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` : jouer au clavier et écrire
   le script de replay à la fermeture
 - `cargo run -p playbench-mcp` : lancer le serveur MCP (stdio, rmcp). Chaque `run_script`
@@ -82,16 +88,19 @@ auteur pense à tester.
 4. [x] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus
    générer d'assertions exactes sur tout l'état final (position, `RespawnAt`…), seulement
    ce que l'humain marque comme attendu
-5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario
 
-### 3. Marcher sur un vrai jeu
+### 3. Marcher sur un vrai jeu (avant la comparaison de rapports : revue du 2026-12-05)
 6. [ ] Vue ASCII basée sur l'`Aabb` de Bevy (sprites texturés, meshes) au lieu de
    `Sprite::custom_size` ; repli si le rendu est absent
-7. [ ] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
-   friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`)
+7. [x] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
+   friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`).
+   Breakout : 9 frictions (5 corrigées), un vrai bug trouvé (balle sous la raquette)
 8. [x] Requêtes multi-entités : `entities_with("Comp")`
 
-### 4. 3D (seulement avec un jeu test 3D)
+### 4. Plus tard, si un scénario en a besoin
+5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario (aucun usage réel pour l'instant)
+
+### 5. 3D (seulement avec un jeu test 3D)
 9. [ ] Requêtes sémantiques d'abord : sol sous le joueur, ligne de vue, entités dans un rayon
 10. [ ] Vue ASCII de dessus en coupe (tranche autour de la hauteur du joueur), hauteur
     en chiffres `0`–`9` ; pas de triple projection (coûteuse, aplatit les étages,

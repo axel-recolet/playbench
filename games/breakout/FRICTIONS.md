@@ -1,0 +1,28 @@
+# Frictions : brancher Playbench sur Breakout (exemple officiel de Bevy)
+
+Jeu non écrit par nous (`examples/games/breakout.rs` de Bevy 0.17.3), branché avec le
+moins de changements possible : les lignes marquées « Playbench » dans `src/main.rs`.
+
+| # | Friction | Coût côté jeu | Correction Playbench |
+|---|----------|---------------|----------------------|
+| 1 | Pas de mode sans fenêtre : `MinimalPlugins` ne suffit pas (sons, meshes, UI) | 10 lignes de configuration | **corrigée** : `default_plugins(headless)` + `PlaybenchPlugin::from_args` (2 lignes) |
+| 2 | Entrées lues sur `ButtonInput<KeyCode>`, Playbench n'injectait que `VirtualInput` | une couche d'actions (Dungeon Keys l'a écrite) | **corrigée** : `press("ArrowLeft", n)` presse la touche |
+| 3 | Pas de composant `Player` : `player()` échoue | `#[require(Player)]` sur la raquette (1 ligne) | acceptable |
+| 4 | Entités sans `Name` (balle, briques) invisibles pour `entities_with` | `derive(Observable)` + `observe::<T>()` (2 lignes par composant) | **corrigée** : entités sans nom incluses |
+| 5 | Ressources (`Score`) illisibles depuis Rhai | aucun | à faire (`entities_with("Brick").len()` suffit ici) |
+| 6 | Pas de vue ASCII : sprites dimensionnés par `Transform::scale`, pas `custom_size` | aucun | point 6 de la feuille de route |
+| 7 | Le pas fixe du jeu (64 Hz) est remplacé par celui de Playbench (60 Hz) | aucun (le jeu change un peu) | à décider |
+| 8 | Journaux bruyants sans fenêtre (rendu absent) | aucun | **corrigée** : masqués par `default_plugins(true)` |
+| 9 | `explore` suppose un joueur qui découvre l'espace : la raquette fait des allers-retours | `stall: 0` dans le scénario | à documenter (fait) |
+
+Les changements d'API Bevy 0.17 → 0.20 (`bevy::shape`, `FontSize::Px`) et le retrait
+du module `stepping` de l'exemple ne sont pas des frictions Playbench.
+
+## Bug trouvé
+
+**La balle passe sous la raquette** (`scenarios/02_bug_balle_sous_raquette.rhai`,
+échoue tant que le bug existe). Quand la raquette, en se déplaçant, heurte la balle par
+le côté, `check_for_collisions` ne réfléchit que la vitesse en x : la balle continue de
+descendre, passe sous la raquette et y reste coincée plus de 100 frames, en zigzag
+entre la raquette et le sol. Trouvé par l'invariant « balle pas enfoncée dans la
+raquette » sous `explore`, sur 7 graines sur 10.
