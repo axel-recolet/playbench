@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "playbench": {
+      "command": "cargo",
+      "args": ["run", "-q", "-p", "playbench-mcp"]
+    }
+  }
+}
