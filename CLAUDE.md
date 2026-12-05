@@ -24,6 +24,9 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   Outils : `run_script`, `get_api_docs`, `snapshot`, `screenshot`.
 - `games/dungeon-keys` : jeu test 2D (puzzle-plateformer à clés). Chaque salle teste une
   fonctionnalité de l'outil. Ce n'est PAS un produit : il sert à stresser Playbench.
+- `games/orchard` : second jeu test (vue de dessus, cueillette), sans plateformes, portes
+  ni salles : vérifie que l'API ne dépend pas de Dungeon Keys. Scénarios dans
+  `games/orchard/scenarios/`.
 - `scenarios/` : scénarios Rhai, qui servent aussi de tests de non-régression (tous
   exécutés par `cargo test`, test `tous_les_scenarios_passent`).
 
@@ -41,6 +44,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 ## Commandes utiles
 - `cargo run -p dungeon-keys` : lancer le jeu
 - `cargo run -p dungeon-keys -- --playbench scenarios/01_jump.rhai` : exécuter un scénario
+- `cargo run -p orchard -- --playbench games/orchard/scenarios/01_harvest.rhai` : second jeu
 - `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` : jouer au clavier et écrire
   le script de replay à la fermeture
 - `cargo run -p playbench-mcp` : lancer le serveur MCP (stdio, rmcp). Chaque `run_script`
@@ -50,5 +54,9 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 ## Feuille de route
 1. [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
    manuel (`actions/checkout` ne le gère pas)
-2. [ ] Brancher Playbench sur un second jeu pour valider l'API hors de Dungeon Keys
-3. [ ] Publier les crates : doc, exemples, `cargo publish`
+2. [ ] `hold_until(actions, cond, max)` : maintenir des actions jusqu'à une condition
+   (manque vu sur Orchard ; `wait_until` avance sans entrée, `walk_to` est propre au
+   plateformer)
+3. [ ] Contrat `world.rs` encore teinté plateformer (`StandingOn`, `Door`, `InRoom`) :
+   envisager de déplacer ces composants côté jeu
+4. [ ] Publier les crates : doc, exemples, `cargo publish`
