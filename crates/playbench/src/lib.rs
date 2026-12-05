@@ -25,7 +25,7 @@ pub mod prelude {
     pub use crate::report::Report;
     pub use crate::run_script;
     pub use crate::time::TimeMode;
-    pub use crate::world::{Cell, Door, GameEvent, Health, Inventory, Player, PlayerSpawner, SpawnPoint, StandingOn};
+    pub use crate::world::{Cell, Door, GameEvent, Health, InRoom, Inventory, Player, PlayerSpawner, SpawnPoint, StandingOn};
     pub use crate::PlaybenchPlugin;
 }
 
@@ -54,6 +54,7 @@ impl Plugin for PlaybenchPlugin {
         observe::ObserveAppExt::observe::<world::Door>(app);
         observe::ObserveAppExt::observe::<world::Cell>(app);
         observe::ObserveAppExt::observe::<world::Health>(app);
+        observe::ObserveAppExt::observe::<world::InRoom>(app);
         if self.stepped || self.scenario.is_some() {
             time::enable_stepped(app);
         } else {

@@ -1,4 +1,5 @@
-//! `entity(name)` : position et case d'une entité nommée (voir docs/api.md).
+//! `entity(name)` : position et case d'une entité nommée ; `ui_text(name)` : texte
+//! d'un nœud d'UI nommé (voir docs/api.md).
 
 use crate::api::RhaiResult;
 use crate::script::Shared;
@@ -16,6 +17,8 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
     engine.register_fn("entity", move |name: &str| EntityHandle(s.clone(), name.into()));
     engine.register_fn("pos", |e: &mut EntityHandle| pos(e));
     engine.register_fn("cell", |e: &mut EntityHandle| cell(e));
+    let s = session.clone();
+    engine.register_fn("ui_text", move |name: &str| ui_text(&s, name));
 }
 
 fn with_entity<T>(e: &EntityHandle, f: impl FnOnce(&World, Entity) -> Option<T>) -> RhaiResult<T> {
@@ -37,4 +40,9 @@ fn pos(e: &EntityHandle) -> RhaiResult<Map> {
 fn cell(e: &EntityHandle) -> RhaiResult<Map> {
     let c = with_entity(e, |w, id| w.get::<Cell>(id).copied())?;
     Ok(xy(Dynamic::from_int(c.x.into()), Dynamic::from_int(c.y.into())))
+}
+
+fn ui_text(s: &Shared, name: &str) -> RhaiResult<String> {
+    let e = EntityHandle(s.clone(), name.into());
+    with_entity(&e, |w, id| w.get::<Text>(id).map(|t| t.0.clone()))
 }

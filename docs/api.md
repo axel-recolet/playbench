@@ -33,6 +33,7 @@ le jeu plante avant d'écrire le rapport).
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` → `.on_platform(name)` : vrai si le joueur se tient sur la plateforme nommée.
 - `player()` → `.hp()` : points de vie (entier).
+- `player()` → `.room()` : nom de la salle où se trouve le joueur (ex. `"room6"`).
 - `player()` → `.has(item)` : vrai si l'inventaire du joueur contient l'objet (ex. `"key_red"`).
 - `door(name)` → `.locked()` : vrai si la porte `door_<name>` est verrouillée
   (ex. `door("north")` → entité `door_north`). Erreur si la porte n'existe pas.
@@ -40,6 +41,10 @@ le jeu plante avant d'écrire le rapport).
 - `entity(name)` → `.pos()` : map `#{x, y}` (flottants, centre) de l'entité nommée.
 - `entity(name)` → `.cell()` : map `#{x, y}` (entiers) de sa case sur la grille
   (composant `Cell`, ex. caisses). Erreur si l'entité n'existe pas ou n'a pas de case.
+
+## UI
+- `ui_text(name)` : texte du nœud d'UI nommé (ex. `ui_text("hud/hp") == "PV 3"`).
+  Erreur si le nœud n'existe pas ou n'a pas de texte.
 
 ## État sémantique
 - `snapshot()` : texte compact, une ligne par entité nommée portant un composant
@@ -72,4 +77,4 @@ ajouté au rapport avec sa frame.
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté
-`.room()`, action `"interact"`.
+action `"interact"`.

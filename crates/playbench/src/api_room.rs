@@ -2,7 +2,7 @@
 
 use crate::api::{PlayerHandle, RhaiResult, player_entity, press};
 use crate::script::Shared;
-use crate::world::{Door, Health, Inventory, find_named};
+use crate::world::{Door, Health, InRoom, Inventory, find_named};
 use bevy::prelude::*;
 use rhai::Engine;
 
@@ -18,6 +18,7 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
     engine.register_fn("walk_to", move |name: &str| walk_to(&s, name));
     engine.register_fn("has", |p: &mut PlayerHandle, item: &str| has(&p.0, item));
     engine.register_fn("hp", |p: &mut PlayerHandle| hp(&p.0));
+    engine.register_fn("room", |p: &mut PlayerHandle| room(&p.0));
     let s = session.clone();
     engine.register_type_with_name::<DoorHandle>("Door");
     engine.register_fn("door", move |name: &str| DoorHandle(s.clone(), format!("door_{name}")));
@@ -80,4 +81,11 @@ fn hp(s: &Shared) -> RhaiResult<i64> {
     let player = player_entity(world)?;
     let health = world.get::<Health>(player).ok_or("le joueur n'a pas de Health")?;
     Ok(health.hp.into())
+}
+
+fn room(s: &Shared) -> RhaiResult<String> {
+    let mut s = s.borrow_mut();
+    let world = s.app.world_mut();
+    let player = player_entity(world)?;
+    Ok(world.get::<InRoom>(player).ok_or("le joueur n'a pas de InRoom")?.0.clone())
 }

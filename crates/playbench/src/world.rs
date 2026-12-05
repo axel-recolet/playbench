@@ -22,6 +22,10 @@ pub struct Door {
     pub locked: bool,
 }
 
+/// Salle où se trouve le joueur (ex. `"room6"`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct InRoom(pub String);
+
 /// Points de vie du joueur.
 #[derive(Component, Debug, Observable)]
 pub struct Health {

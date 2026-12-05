@@ -16,6 +16,7 @@ fn fake_app() -> App {
         for (name, x) in [("deep", -30.0), ("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
             c.spawn((Name::new(name), Transform::from_xyz(x, 0.0, 0.0)));
         }
+        c.spawn((Name::new("hud/hp"), Text::new("PV 3")));
         c.spawn((Name::new("box"), Cell { x: 3, y: 0 }, Transform::from_xyz(40.0, 0.0, 0.0)));
         c.spawn((Name::new("door_n"), Door { locked: true }, Transform::default()));
     });
@@ -25,7 +26,8 @@ fn fake_app() -> App {
 
 fn spawn(world: &mut World, at: Vec2) {
     let inv = Inventory(vec!["gem".into()]);
-    world.spawn((Player, StandingOn(None), inv, Health { hp: 3 }, Transform::from_translation(at.extend(0.0))));
+    let room = InRoom("hall".into());
+    world.spawn((Player, StandingOn(None), inv, room, Health { hp: 3 }, Transform::from_translation(at.extend(0.0))));
 }
 
 fn walk(
@@ -214,4 +216,17 @@ fn walk_to_s_arrete_si_le_joueur_est_renvoye_en_arriere() {
     let r = run(r#"spawn_player("start"); walk_to("deep"); assert(player().pos().x == 5.0, "x");"#);
     assert!(r.passed, "{}", r.summary());
     assert_eq!(r.frames, 25);
+}
+
+#[test]
+fn room_donne_la_salle_du_joueur() {
+    let r = run(r#"spawn_player("start"); assert(player().room() == "hall", "salle");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn ui_text_lit_un_texte_nomme() {
+    let r = run(r#"assert(ui_text("hud/hp") == "PV 3", "texte");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert!(!run(r#"ui_text("absent");"#).passed);
 }
