@@ -5,6 +5,7 @@ use playbench::PlaybenchPlugin;
 use std::path::PathBuf;
 
 pub mod actions;
+pub mod hud;
 pub mod level;
 pub mod life;
 pub mod movement;
@@ -13,13 +14,16 @@ pub mod room2;
 pub mod room3;
 pub mod room4;
 pub mod room5;
+pub mod room6;
+pub mod rooms;
 
 /// Logique du jeu, indépendante du rendu.
 pub struct GamePlugin;
 
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((actions::plugin, level::plugin, movement::plugin, room2::plugin, room3::plugin, room4::plugin, room5::plugin, life::plugin));
+        app.add_plugins((actions::plugin, level::plugin, movement::plugin, life::plugin, rooms::plugin, hud::plugin))
+            .add_plugins((room2::plugin, room3::plugin, room4::plugin, room5::plugin, room6::plugin));
     }
 }
 

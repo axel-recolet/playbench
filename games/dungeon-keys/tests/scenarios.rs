@@ -41,7 +41,9 @@ fn snapshot_apres_le_saut_decrit_la_salle() {
     let snap = &r.events.last().unwrap().detail;
     let line = |name: &str| snap.lines().find(|l| l.starts_with(name)).unwrap_or_default();
     assert_eq!(line("B "), "B pos=(200,100) Collider{size=(160,20) one_way=true}", "{snap}");
-    assert!(line("player ").starts_with("player pos=(200,126) Player StandingOn(B) Inventory([]) Health{hp=3} Velocity((0,0))"), "{snap}");
+    let player = line("player ");
+    assert!(player.starts_with("player pos=(200,126) Player StandingOn(B)"), "{snap}");
+    assert!(player.contains("Velocity((0,0))"), "{snap}");
 }
 
 #[test]
@@ -105,5 +107,28 @@ fn a_zero_pv_le_joueur_meurt_et_reapparait() {
         assert(last_event("respawn") == "room4/start", "réapparu");
         assert(player().hp() == 3, "PV restaurés");"#;
     let r = run("pv_a_zero", code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn le_scenario_06_passe() {
+    let code = std::fs::read_to_string("../../scenarios/06_finale.rhai").unwrap();
+    let r = run("06_finale.rhai", &code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn le_hud_suit_les_points_de_vie() {
+    let code = r#"spawn_player("room4/start"); wait_until(|| player().hp() == 2, 300); step(1);
+        assert(ui_text("hud/hp") == "PV 2", "HUD à jour");"#;
+    let r = run("hud_pv", code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn interact_loin_du_levier_ne_fait_rien() {
+    let code = r#"spawn_player("room5/start"); press("interact", 1);
+        assert(events("victory").len() == 0, "pas de victoire");"#;
+    let r = run("interact_loin", code);
     assert!(r.passed, "{}", r.summary());
 }

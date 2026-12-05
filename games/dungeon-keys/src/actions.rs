@@ -10,6 +10,7 @@ pub struct Actions {
     pub left: bool,
     pub right: bool,
     pub jump: bool,
+    pub interact: bool,
 }
 
 impl Actions {
@@ -34,11 +35,13 @@ fn read_actions(
             left: k.pressed(KeyCode::ArrowLeft),
             right: k.pressed(KeyCode::ArrowRight),
             jump: k.pressed(KeyCode::Space),
+            interact: k.pressed(KeyCode::KeyE),
         },
         _ => Actions {
             left: virt.is_held("left"),
             right: virt.is_held("right"),
             jump: virt.is_held("jump"),
+            interact: virt.is_held("interact"),
         },
     };
 }

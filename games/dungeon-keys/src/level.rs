@@ -59,6 +59,7 @@ pub fn spawn_player(world: &mut World, at: Vec2) {
         StandingOn::default(),
         Inventory::default(),
         Health { hp: 3 },
+        InRoom::default(),
         Velocity::default(),
         Transform::from_translation(at.extend(1.0)),
         Sprite::from_color(Color::srgb(0.9, 0.3, 0.2), PLAYER_SIZE),

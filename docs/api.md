@@ -17,7 +17,7 @@ le jeu plante avant d'écrire le rapport).
 
 ## Entrées
 - `press(action, frames)` : maintient une action pendant N frames, **en avançant
-  le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`.
+  le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`, `"interact"` (actionner un levier au contact).
 
 ## Déplacement
 - `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,
@@ -59,8 +59,9 @@ le jeu plante avant d'écrire le rapport).
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
 
 ## Événements du jeu
-Le jeu signale ses événements (ex. `death`, `respawn`, `checkpoint`) ; chacun est
-ajouté au rapport avec sa frame.
+Le jeu signale ses événements ; chacun est ajouté au rapport avec sa frame.
+Dans Dungeon Keys : `death` (cause : nom du piège ou `hp`), `respawn` (point de
+réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 - `events(kind)` : tableau des détails (chaînes) des événements de ce type, dans l'ordre
   (`[]` si aucun). Ex. : `events("death") == ["spikes"]`.
 - `last_event(kind)` : détail du dernier événement de ce type, ou `()` si aucun.
@@ -75,6 +76,3 @@ ajouté au rapport avec sa frame.
 - stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec ;
   en cas d'échec, aussi les 5 derniers événements du jeu (les snapshots n'y figurent pas).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
-
-## Pas encore implémenté
-action `"interact"`.
