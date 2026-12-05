@@ -1,0 +1,28 @@
+diff --git a/games/dungeon-keys/src/room3.rs b/games/dungeon-keys/src/room3.rs
+index a6f5a29..49fbf03 100644
+--- a/games/dungeon-keys/src/room3.rs
++++ b/games/dungeon-keys/src/room3.rs
+@@ -32,8 +32,9 @@ fn setup(mut commands: Commands) {
+     block(&mut commands, "room3/ground", Vec2::new(2450.0, -10.0), Vec2::new(700.0, 20.0), false);
+     // Mur bas : il bloque les caisses mais se franchit d'un saut (~133 px).
+     let wall = Vec2::new(TILE, 2.0 * TILE);
+-    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, TILE), wall, false);
++    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, 100.0), Vec2::new(TILE, 200.0), false);
+     // Muret à droite : garde les caisses dans la salle, le joueur le saute.
++    #[cfg(any())]
+     block(&mut commands, "room3/stopper", Vec2::new(center(Cell { x: 20, y: 0 }).x, TILE), wall, false);
+     let start = center(Cell { x: 3, y: 0 });
+     commands.spawn((Name::new("room3/start"), SpawnPoint, Transform::from_translation(start.extend(0.0))));
+diff --git a/games/dungeon-keys/src/room4.rs b/games/dungeon-keys/src/room4.rs
+index 1439545..ad001c8 100644
+--- a/games/dungeon-keys/src/room4.rs
++++ b/games/dungeon-keys/src/room4.rs
+@@ -52,7 +52,7 @@ fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>, obstacles: Obstacles) {
+     for (mut p, mut t) in &mut q {
+         let from = t.translation.x;
+         t.translation.x += p.dir * p.speed;
+-        if blocked(&t, &obstacles) {
++        if false && blocked(&t, &obstacles) {
+             t.translation.x = from;
+             p.dir = -p.dir;
+         } else if t.translation.x <= p.left || t.translation.x >= p.right {

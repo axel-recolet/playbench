@@ -66,14 +66,17 @@ auteur pense à tester.
 - [x] Vue ASCII 2D `ascii(cols, rows)` et vue automatique `fail_view` au premier échec
 
 ### 1. Découvrir des bugs sans scénario
-1. [ ] Invariants : règles déclarées une fois et vérifiées à chaque frame (ex.
+1. [x] Invariants : règles déclarées une fois et vérifiées à chaque frame (ex.
    `invariant("au-dessus du vide", || player().pos().y > -100.0)`) ; la première
    violation est rapportée avec sa frame et une vue ASCII
-2. [ ] Exploration à graine fixe : entrées aléatoires déterministes (avec biais :
+2. [x] Exploration à graine fixe : entrées aléatoires déterministes (avec biais :
    avancer, sauter) sous invariants ; détecte chutes, blocages (position immobile
    malgré les entrées), morts répétées ; produit le script de replay minimal du cas
-3. [ ] Critère de validation : l'exploration retrouve seule les 4 bugs de Dungeon Keys
-   (réintroduits dans une branche de test)
+3. [x] Critère de validation : l'exploration retrouve seule les 4 bugs de Dungeon Keys
+   (patchs dans `games/dungeon-keys/bugs/`) : trous et chute infinie (invariant « au-dessus
+   du vide »), joueur coincé (« aucune nouvelle zone », 8/8 graines), caisse hors salle
+   (invariant `entities_with("Crate")`, 6/6 graines, segments de 120 frames). Faux
+   positif restant : la fin du niveau est signalée « bloqué ».
 
 ### 2. Des tests de non-régression qui survivent aux changements
 4. [ ] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus
@@ -86,7 +89,7 @@ auteur pense à tester.
    `Sprite::custom_size` ; repli si le rendu est absent
 7. [ ] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
    friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`)
-8. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` (toutes les pommes ramassées)
+8. [x] Requêtes multi-entités : `entities_with("Comp")`
 
 ### 4. 3D (seulement avec un jeu test 3D)
 9. [ ] Requêtes sémantiques d'abord : sol sous le joueur, ligne de vue, entités dans un rayon
