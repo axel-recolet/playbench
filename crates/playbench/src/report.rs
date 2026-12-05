@@ -82,7 +82,7 @@ impl Report {
     /// Les `n` derniers événements du jeu (hors snapshots et erreurs), une ligne chacun.
     fn last_game_events(&self, n: usize) -> String {
         let game: Vec<&LogEntry> =
-            self.events.iter().filter(|e| !matches!(e.kind.as_str(), "snapshot" | "script_error")).collect();
+            self.events.iter().filter(|e| !matches!(e.kind.as_str(), "snapshot" | "script_error" | "ascii" | "fail_view")).collect();
         let tail = &game[game.len().saturating_sub(n)..];
         tail.iter().map(|e| format!("
   frame {} : {} {}", e.frame, e.kind, e.detail)).collect()
@@ -118,8 +118,19 @@ impl Report {
             out += &format!("
   frame {} : {} {}", e.frame, e.kind, e.detail);
         }
+        if let Some(v) = self.events.iter().find(|e| e.kind == "fail_view") {
+            out += &format!("
+  vue à la frame {} :
+{}", v.frame, indent(&v.detail));
+        }
         out
     }
+}
+
+/// Indente chaque ligne de 4 espaces (vue ASCII dans le résumé).
+fn indent(text: &str) -> String {
+    text.lines().map(|l| format!("    {l}")).collect::<Vec<_>>().join("
+")
 }
 
 /// Chemin du rapport : `$PLAYBENCH_REPORT` s'il est défini (passé en argument

@@ -25,7 +25,7 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   (ex. `hold(["right", "jump"], 3)`).
 - `hold_until(actions, cond, max)` : maintient `actions` jusqu'à ce que la closure `cond`
   soit vraie, puis les relâche ; renvoie le nombre de frames. Erreur après `max` frames
-  (actions relâchées quand même). Ex. : `hold_until(["up"], || player().has("apple"), 120);`
+  (actions relâchées quand même). Ex. : `hold_until(["up"], || player().get("Inventory").contains("apple"), 120);`
 
 ## Déplacement
 - `walk_to(name)` : marche vers l'entité nommée, une frame à la fois, sur les deux axes
@@ -40,14 +40,13 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 - `spawn_player(spawn_point)` : fait apparaître le joueur au point nommé
   (ex. `"room1/start"`). Erreur si le point n'existe pas.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
-- `player()` → `.hp()` : points de vie (entier).
-- `player()` → `.has(item)` : vrai si l'inventaire du joueur contient l'objet (ex. `"key_red"`).
 - `player()` / `entity(name)` → `.get(comp)` : valeur du composant observable `comp`
   (son nom de type, tel qu'affiché par `snapshot()`), `()` s'il est absent de l'entité.
   Composant sans champ → `true` ; un seul champ → sa valeur ; plusieurs champs sans nom →
   tableau ; champs nommés → map. Une entité référencée vaut son nom (`()` si `None`),
   un `Vec2` une map `#{x, y}`. Erreur si aucun composant observé ne porte ce nom.
   Dans Dungeon Keys : `player().get("StandingOn") == "B"`, `player().get("InRoom") == "room6"`,
+  `player().get("Health").hp == 3`, `player().get("Inventory").contains("key_red")`,
   `entity("door_north").get("Door").locked`.
 
 - `entity(name)` → `.pos()` : map `#{x, y}` (flottants, centre) de l'entité nommée.
@@ -70,6 +69,19 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
 
+## Vue ASCII
+- `ascii(cols, rows)` : vue texte de la scène centrée sur le joueur, `cols` × `rows`
+  caractères, 1 caractère = 16 px, ligne du haut = y le plus grand. Sans rendu ni fenêtre.
+  Seuls les sprites de taille connue (`Sprite::custom_size`) sont dessinés : `@` le joueur,
+  la première lettre du nom (dernier segment après `/`) pour les petites entités nommées
+  (≤ 32 px), `#` pour les grandes ou sans nom (sols, murs). Une légende suit la grille
+  (ex. `e=enemy k=key_red`). Renvoyée au script et ajoutée au rapport (événement `ascii`).
+  Pseudo-vidéo : alterner déplacements et vues, ex.
+  `for i in 0..5 { hold(["right"], 20); ascii(40, 8); }`.
+- Vue automatique : à la première assertion échouée (ou erreur de script), une vue
+  40 × 10 est ajoutée au rapport (événement `fail_view`) et à la fin du résumé
+  (`vue à la frame N :`), s'il y a un joueur. Sans rendu ni fenêtre.
+
 ## Capture d'écran
 - `screenshot(path)` : écrit une image PNG 1280×720 de la scène dans `path`. Nécessite le
   rendu (`--window`) ; sinon erreur. Le jeu est en pause pendant la capture : aucune
@@ -79,7 +91,7 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 
 ## Événements du jeu
 Le jeu signale ses événements ; chacun est ajouté au rapport avec sa frame.
-Dans Dungeon Keys : `death` (cause : nom du piège ou `hp`), `respawn` (point de
+Dans Dungeon Keys : `death` (cause : nom du piège, `hp` ou `fall`), `respawn` (point de
 réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 - `events(kind)` : tableau des détails (chaînes) des événements de ce type, dans l'ordre
   (`[]` si aucun). Ex. : `events("death") == ["spikes"]`.

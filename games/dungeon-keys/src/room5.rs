@@ -13,7 +13,8 @@ pub fn plugin(app: &mut App) {
 }
 
 fn setup(mut commands: Commands) {
-    block(&mut commands, "room5/ground", Vec2::new(4000.0, -10.0), Vec2::new(600.0, 20.0), false);
+    // Sol continu depuis la salle 4 (x = 3600).
+    block(&mut commands, "room5/ground", Vec2::new(3950.0, -10.0), Vec2::new(700.0, 20.0), false);
     commands.spawn((Name::new("room5/start"), SpawnPoint, Transform::from_xyz(3750.0, 16.0, 0.0)));
     for (name, x) in [("spikes", 3900.0), ("spikes_2", 4200.0)] {
         commands.spawn((

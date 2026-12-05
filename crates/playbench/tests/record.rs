@@ -16,7 +16,7 @@ fn les_ticks_identiques_sont_compresses() {
         spawn: "room1/start".into(),
         ticks: ticks(&[(&[], 10), (&["right"], 60), (&["jump", "right"], 1), (&["right", "jump"], 2)]),
     };
-    let end = FinalState { pos: Vec2::new(200.0, 126.004), hp: None, observed: vec![] };
+    let end = FinalState { pos: Vec2::new(200.0, 126.004), observed: vec![] };
     let script = to_script(&rec, &end);
     let body: Vec<&str> = script.lines().filter(|l| !l.starts_with("//")).collect();
     assert_eq!(
@@ -33,22 +33,32 @@ fn les_ticks_identiques_sont_compresses() {
 }
 
 #[test]
-fn pv_et_composants_finaux_deviennent_des_assertions() {
+fn composants_finaux_deviennent_des_assertions() {
     let rec = Recording { spawn: "s".into(), ticks: vec![] };
     let observed = vec![("InRoom".into(), r#""room4""#.into()), ("Armed".into(), "true".into())];
-    let end = FinalState { pos: Vec2::ZERO, hp: Some(2), observed };
+    let end = FinalState { pos: Vec2::ZERO, observed };
     let script = to_script(&rec, &end);
-    assert!(script.contains(r#"assert(player().hp() == 2, "PV finaux = 2");"#), "{script}");
     assert!(script.contains(r#"assert(player().get("InRoom") == "room4", "InRoom final");"#), "{script}");
     assert!(script.contains(r#"assert(player().get("Armed") == true, "Armed final");"#), "{script}");
 }
+
+/// Composants propres au faux jeu : une map et une liste, rejouées elles aussi.
+#[derive(Component, Observable)]
+struct Health {
+    hp: i32,
+}
+
+#[derive(Component, Observable)]
+struct Inventory(Vec<String>);
 
 /// Faux jeu : le joueur apparaît sur "start" et avance d'1 unité par tick sur "right".
 fn fake_app(plugin: playbench::PlaybenchPlugin) -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, plugin));
+    app.observe::<Health>().observe::<Inventory>();
     app.insert_resource(PlayerSpawner(|w, at| {
-        w.spawn((Player, Transform::from_translation(at.extend(0.0))));
+        let state = (Health { hp: 2 }, Inventory(vec!["gem".into()]));
+        w.spawn((Player, state, Transform::from_translation(at.extend(0.0))));
     }));
     app.add_systems(Startup, |mut c: Commands| {
         c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
@@ -88,7 +98,9 @@ fn une_session_enregistree_se_rejoue_a_l_identique() {
     assert!(script.contains("spawn_player(\"start\");\npress(\"right\", 3);\nstep(2);"), "{script}");
     let replay = run_script(fake_app(playbench::PlaybenchPlugin::stepped()), "replay", &script);
     assert!(replay.passed, "{}\n{script}", replay.summary());
-    assert_eq!(replay.assertions.len(), 2);
+    assert!(script.contains(r#"get("Health") == #{"hp": 2}"#), "{script}");
+    assert!(script.contains(r#"get("Inventory") == ["gem"]"#), "{script}");
+    assert_eq!(replay.assertions.len(), 4);
 }
 
 /// Comme `bevy_window` : la sortie est émise dans `Last` (fenêtre fermée), et

@@ -32,6 +32,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
         s.report.record(msg, ok);
         if !ok {
             crate::api_screenshot::on_failed_assert(&mut s);
+            crate::api_ascii::on_failure(&mut s);
         }
     });
     let s = session.clone();
@@ -43,6 +44,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("get", |p: &mut PlayerHandle, comp: &str| player_get(&p.0, comp));
     crate::api_room::register(&mut engine, session);
     crate::api_entity::register(&mut engine, session);
+    crate::api_ascii::register(&mut engine, session);
     crate::api_time::register(&mut engine, session);
     crate::api_events::register(&mut engine, session);
     crate::api_screenshot::register(&mut engine, session);

@@ -8,16 +8,6 @@ use bevy::prelude::*;
 #[derive(Component, Default, Debug, Observable)]
 pub struct Player;
 
-/// Objets portés par le joueur, désignés par nom (ex. `"key_red"`).
-#[derive(Component, Default, Debug, Observable)]
-pub struct Inventory(pub Vec<String>);
-
-/// Points de vie du joueur.
-#[derive(Component, Debug, Observable)]
-pub struct Health {
-    pub hp: i32,
-}
-
 /// Case d'une entité sur la grille du jeu (ex. caisse à pousser).
 #[derive(Component, Default, Debug, Clone, Copy, PartialEq, Eq, Observable)]
 pub struct Cell {

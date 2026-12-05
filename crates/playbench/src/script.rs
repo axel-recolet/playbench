@@ -26,6 +26,7 @@ pub fn run_script(mut app: App, name: &str, code: &str) -> Report {
     let mut s = session.borrow_mut();
     if let Err(e) = result {
         s.report.fail(&e.to_string());
+        crate::api_ascii::on_failure(&mut s);
     }
     std::mem::take(&mut s.report)
 }

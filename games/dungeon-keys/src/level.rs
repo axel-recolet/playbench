@@ -23,19 +23,45 @@ pub struct Velocity(pub Vec2);
 #[derive(Component, Default, Debug, Observable)]
 pub struct StandingOn(pub Option<Entity>);
 
+/// Objets portés par le joueur, désignés par nom (ex. `"key_red"`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct Inventory(pub Vec<String>);
+
+/// Points de vie du joueur.
+#[derive(Component, Debug, Observable)]
+pub struct Health {
+    pub hp: i32,
+}
+
 pub fn plugin(app: &mut App) {
     app.insert_resource(PlayerSpawner(spawn_player))
+        .observe::<Inventory>()
+        .observe::<Health>()
         .observe::<Collider>()
         .observe::<Velocity>()
         .observe::<StandingOn>()
         .add_systems(Startup, setup)
-        .add_systems(PostStartup, spawn_for_human);
+        .add_systems(PostStartup, spawn_for_human)
+        .add_systems(Update, follow_player);
+}
+
+/// La caméra suit le joueur horizontalement (affichage seulement, hors logique de jeu).
+fn follow_player(
+    players: Query<&Transform, With<Player>>,
+    mut cams: Query<&mut Transform, (With<Camera2d>, Without<Player>)>,
+) {
+    let Some(player) = players.iter().next() else { return };
+    for mut cam in &mut cams {
+        cam.translation.x = player.translation.x;
+    }
 }
 
 fn setup(mut commands: Commands) {
     commands.spawn(Camera2d);
     block(&mut commands, "ground", Vec2::new(0.0, -10.0), Vec2::new(2000.0, 20.0), false);
     block(&mut commands, "B", Vec2::new(200.0, 100.0), Vec2::new(160.0, 20.0), true);
+    // Mur de bord gauche du niveau, trop haut pour être sauté.
+    block(&mut commands, "edge_left", Vec2::new(-1016.0, 200.0), Vec2::new(32.0, 400.0), false);
     commands.spawn((Name::new("room1/start"), SpawnPoint, Transform::from_xyz(0.0, 16.0, 0.0)));
 }
 

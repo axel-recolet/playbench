@@ -1,7 +1,7 @@
 //! Salle 4 : un ennemi patrouille entre deux bornes. Son contact coûte 1 PV,
 //! puis le joueur est invulnérable `INVULNERABLE_FRAMES` frames.
 
-use crate::level::{PLAYER_SIZE, block};
+use crate::level::{Collider, Health, PLAYER_SIZE, block};
 use crate::movement::move_player;
 use crate::physics::Aabb;
 use bevy::prelude::*;
@@ -34,7 +34,8 @@ pub fn plugin(app: &mut App) {
 }
 
 fn setup(mut commands: Commands) {
-    block(&mut commands, "room4/ground", Vec2::new(3200.0, -10.0), Vec2::new(600.0, 20.0), false);
+    // Sol continu de la salle 3 à la salle 5 (x de 2800 à 3600).
+    block(&mut commands, "room4/ground", Vec2::new(3200.0, -10.0), Vec2::new(800.0, 20.0), false);
     commands.spawn((Name::new("room4/start"), SpawnPoint, Transform::from_xyz(3200.0, 16.0, 0.0)));
     commands.spawn((
         Name::new("enemy"),
@@ -44,14 +45,27 @@ fn setup(mut commands: Commands) {
     ));
 }
 
-fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>) {
+type Obstacles<'w, 's> = Query<'w, 's, (&'static Transform, &'static Collider), (Without<Patrol>, Without<Player>)>;
+
+/// Avance entre les bornes ; fait demi-tour aux bornes ou contre un obstacle (caisse, mur).
+fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>, obstacles: Obstacles) {
     for (mut p, mut t) in &mut q {
+        let from = t.translation.x;
         t.translation.x += p.dir * p.speed;
-        if t.translation.x <= p.left || t.translation.x >= p.right {
+        if blocked(&t, &obstacles) {
+            t.translation.x = from;
+            p.dir = -p.dir;
+        } else if t.translation.x <= p.left || t.translation.x >= p.right {
             t.translation.x = t.translation.x.clamp(p.left, p.right);
             p.dir = -p.dir;
         }
     }
+}
+
+/// L'ennemi chevauche un obstacle (un simple contact, comme avec le sol, ne compte pas).
+fn blocked(t: &Transform, obstacles: &Obstacles) -> bool {
+    let body = Aabb { center: t.translation.truncate(), size: ENEMY_SIZE };
+    obstacles.iter().any(|(ot, c)| body.touches(&Aabb { center: ot.translation.truncate(), size: c.size }, -0.01))
 }
 
 /// Joueurs qui peuvent être touchés (pas invulnérables).

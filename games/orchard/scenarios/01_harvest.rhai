@@ -2,7 +2,7 @@
 spawn_player("start");
 hold(["up"], 30);
 assert(player().pos().y == 60.0, "2 px par frame vers le haut");
-let n = hold_until(["up"], || player().has("apple"), 120);
+let n = hold_until(["up"], || player().get("Inventory").contains("apple"), 120);
 assert(n == 12, "cueillie à y = 84, à 16 px de la pomme");
 assert(last_event("pick") == "apple", "événement pick");
 step(1);

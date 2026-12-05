@@ -57,5 +57,5 @@ press("right", 26);
 step(117);
 assert(player().pos().x > 393.32 && player().pos().x < 393.34, "x final = 393.33");
 assert(player().pos().y > 15.99 && player().pos().y < 16.01, "y final = 16");
-assert(player().hp() == 3, "PV finaux = 3");
+assert(player().get("Health").hp == 3, "PV finaux = 3");
 assert(player().get("InRoom") == "room1", "InRoom final");

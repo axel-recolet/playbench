@@ -16,6 +16,8 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   - état sémantique (composants annotés `#[derive(Observable)]` → résumé lisible)
   - moteur Rhai + API de scénario
   - journal d'événements et rapport JSON
+  - vue ASCII : `ascii(cols, rows)` (sprites 2D → grille de caractères), vue
+    automatique `fail_view` au premier échec
   - replay : `--record` enregistre les actions (`VirtualInput`) à chaque tick → script Rhai
   - côté jeu : `#[derive(Observable)]` (`#[observe(skip)]` pour masquer un champ)
     puis `app.observe::<T>()` pour l'enregistrer ; lisible en Rhai via `.get("T")`.
@@ -57,8 +59,8 @@ Priorité au développement de l'outil (API, jeux test) ; l'outillage vient apr�
 ### Développement
 1. [x] `walk_to` en 2D : deux axes à la fois (`left`/`right`, `up`/`down`), chaque axe
    s'arrête seul ; utilisé dans Orchard (`02_walk_to.rhai`)
-2. [ ] Contrat restant : `Health` et `Inventory` encore dans `world.rs` ; les lire via
-   `get(comp)` et déplacer côté jeu ce qui n'est pas générique
+2. [x] Contrat restant : `Health` et `Inventory` vivent dans les jeux ; `hp()`/`has()`
+   remplacés par `get("Health").hp` et `get("Inventory").contains(item)`
 3. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` pour vérifier un ensemble
    (toutes les pommes ramassées, tous les ennemis morts)
 4. [ ] Exploration à graine fixe : entrées aléatoires déterministes pour chercher des
@@ -66,6 +68,8 @@ Priorité au développement de l'outil (API, jeux test) ; l'outillage vient apr�
 5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario
 6. [x] Contrat `world.rs` détaché du plateformer : `StandingOn`, `Door`, `InRoom` vivent
    dans Dungeon Keys ; les scénarios les lisent via `get(comp)` (composants observables)
+7. [ ] Vues ASCII en 3D : plusieurs projections du monde (dessus X/Z, côté X/Y,
+   face Z/Y) à partir des `Aabb` des meshes ; à faire avec un jeu test 3D
 
 ### Plus tard (outillage)
 - [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout

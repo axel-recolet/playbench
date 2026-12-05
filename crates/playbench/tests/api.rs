@@ -17,10 +17,19 @@ struct Door {
 #[derive(Component, Observable)]
 struct InRoom(String);
 
+#[derive(Component, Observable)]
+struct Inventory(Vec<String>);
+
+#[derive(Component, Observable)]
+struct Health {
+    hp: i32,
+}
+
 fn fake_app() -> App {
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped()));
     app.observe::<StandingOn>().observe::<Door>().observe::<InRoom>();
+    app.observe::<Inventory>().observe::<Health>();
     app.insert_resource(PlayerSpawner(spawn));
     app.add_systems(Startup, |mut c: Commands| {
         c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
@@ -164,9 +173,9 @@ fn walk_to_vers_une_cible_inconnue_est_une_erreur() {
 }
 
 #[test]
-fn has_lit_l_inventaire_du_joueur() {
-    let r = run(r#"spawn_player("start");
-        assert(player().has("gem"), "gem"); assert(!player().has("key"), "pas de clé");"#);
+fn l_inventaire_du_jeu_se_lit_par_get() {
+    let r = run(r#"spawn_player("start"); let inv = player().get("Inventory");
+        assert(inv.contains("gem"), "gem"); assert(!inv.contains("key"), "pas de clé");"#);
     assert!(r.passed, "{}", r.summary());
 }
 
@@ -191,8 +200,8 @@ fn entity_inconnue_ou_sans_case_est_une_erreur() {
 }
 
 #[test]
-fn hp_lit_les_points_de_vie() {
-    let r = run(r#"spawn_player("start"); assert(player().hp() == 3, "3 PV");"#);
+fn les_points_de_vie_du_jeu_se_lisent_par_get() {
+    let r = run(r#"spawn_player("start"); assert(player().get("Health").hp == 3, "3 PV");"#);
     assert!(r.passed, "{}", r.summary());
 }
 

@@ -28,9 +28,13 @@ fn center(c: Cell) -> Vec2 {
 }
 
 fn setup(mut commands: Commands) {
-    block(&mut commands, "room3/ground", Vec2::new(2400.0, -10.0), Vec2::new(600.0, 20.0), false);
-    let wall = Vec2::new(TILE, 200.0);
-    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, 100.0), wall, false);
+    // Sol continu jusqu'à la salle 4 (x = 2800).
+    block(&mut commands, "room3/ground", Vec2::new(2450.0, -10.0), Vec2::new(700.0, 20.0), false);
+    // Mur bas : il bloque les caisses mais se franchit d'un saut (~133 px).
+    let wall = Vec2::new(TILE, 2.0 * TILE);
+    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, TILE), wall, false);
+    // Muret à droite : garde les caisses dans la salle, le joueur le saute.
+    block(&mut commands, "room3/stopper", Vec2::new(center(Cell { x: 20, y: 0 }).x, TILE), wall, false);
     let start = center(Cell { x: 3, y: 0 });
     commands.spawn((Name::new("room3/start"), SpawnPoint, Transform::from_translation(start.extend(0.0))));
     for (name, x) in [("crate_b", 1), ("crate_a", 6)] {

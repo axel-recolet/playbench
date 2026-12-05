@@ -4,8 +4,8 @@
 use crate::input::VirtualInput;
 use crate::record::{FinalState, Recording, to_script};
 use crate::observe::all_observed;
-use crate::world::{Health, Player, SpawnPoint};
-use rhai::Dynamic;
+use crate::world::{Player, SpawnPoint};
+use rhai::{Array, Dynamic, Map};
 use bevy::app::OnAppExitSystems;
 use bevy::prelude::*;
 use std::path::PathBuf;
@@ -52,19 +52,30 @@ fn write_on_exit(world: &mut World, mut done: Local<bool>) {
 }
 
 fn final_state(world: &mut World) -> Option<FinalState> {
-    let mut q = world.query_filtered::<(Entity, &Transform, Option<&Health>), With<Player>>();
-    let (e, t, hp) = q.iter(world).next()?;
-    let (pos, hp) = (t.translation.truncate(), hp.map(|h| h.hp));
+    let mut q = world.query_filtered::<(Entity, &Transform), With<Player>>();
+    let (e, t) = q.iter(world).next()?;
+    let pos = t.translation.truncate();
     let observed = all_observed(world, e)
         .into_iter()
         .filter(|(name, _)| *name != "Player")
         .filter_map(|(name, v)| Some((name.to_string(), literal(&v)?)))
         .collect();
-    Some(FinalState { pos, hp, observed })
+    Some(FinalState { pos, observed })
 }
 
-/// Littéral Rhai d'une valeur simple (booléen, entier, chaîne) ; `None` sinon.
+/// Littéral Rhai d'une valeur : booléen, entier, chaîne, ou tableau / map de
+/// telles valeurs (clés triées) ; `None` sinon (ex. flottant, unit).
 fn literal(v: &Dynamic) -> Option<String> {
+    if let Some(items) = v.read_lock::<Array>() {
+        let items: Option<Vec<String>> = items.iter().map(literal).collect();
+        return Some(format!("[{}]", items?.join(", ")));
+    }
+    if let Some(map) = v.read_lock::<Map>() {
+        let fields = map.iter().map(|(k, v)| Some(format!("{k:?}: {}", literal(v)?)));
+        let mut fields: Vec<String> = fields.collect::<Option<_>>()?;
+        fields.sort();
+        return Some(format!("#{{{}}}", fields.join(", ")));
+    }
     if let Ok(b) = v.as_bool() {
         return Some(b.to_string());
     }

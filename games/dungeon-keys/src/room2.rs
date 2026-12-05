@@ -1,7 +1,7 @@
 //! Salle 2 : la clé rouge ouvre la porte nord. Clé ramassée au contact ;
 //! la porte verrouillée est un mur, qui s'ouvre au contact si l'on a la clé.
 
-use crate::level::{Collider, PLAYER_SIZE, block};
+use crate::level::{Collider, Inventory, PLAYER_SIZE, block};
 use crate::movement::move_player;
 use crate::physics::Aabb;
 use bevy::prelude::*;
@@ -30,7 +30,8 @@ pub fn plugin(app: &mut App) {
 }
 
 fn setup(mut commands: Commands) {
-    block(&mut commands, "room2/ground", Vec2::new(1500.0, -10.0), Vec2::new(1000.0, 20.0), false);
+    // Le sol va jusqu'à la salle 3 (x = 2100) : on y passe à pied.
+    block(&mut commands, "room2/ground", Vec2::new(1550.0, -10.0), Vec2::new(1100.0, 20.0), false);
     for (name, x) in [("room2/start", 1100.0), ("room2/key_side", 1300.0)] {
         commands.spawn((Name::new(name), SpawnPoint, Transform::from_xyz(x, 16.0, 0.0)));
     }
