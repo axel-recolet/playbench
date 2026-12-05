@@ -1,0 +1,9 @@
+[package]
+name = "breakout"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+bevy = { workspace = true }
+playbench = { workspace = true }

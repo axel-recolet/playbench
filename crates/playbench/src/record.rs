@@ -6,11 +6,21 @@
 use crate::observe::num;
 use bevy::prelude::*;
 
-/// Session enregistrée : point d'apparition et actions tenues à chaque tick.
+/// Session enregistrée : point d'apparition (vide si aucun) et, à chaque tick, les
+/// actions tenues (`VirtualInput`) et les touches pressées (`ButtonInput<KeyCode>`).
 #[derive(Resource, Default, Debug)]
 pub struct Recording {
     pub spawn: String,
     pub ticks: Vec<Vec<String>>,
+    pub keys: Vec<Vec<String>>,
+}
+
+impl Recording {
+    /// Entrées à rejouer : les actions si le jeu en a recopié, sinon les touches
+    /// (jeu qui lit le clavier directement, sans couche d'actions).
+    fn inputs(&self) -> &[Vec<String>] {
+        if self.ticks.iter().any(|t| !t.is_empty()) || self.keys.is_empty() { &self.ticks } else { &self.keys }
+    }
 }
 
 /// État final du joueur, proposé en assertions commentées.
@@ -23,8 +33,10 @@ pub struct FinalState {
 /// Génère le script Rhai qui rejoue `rec` et propose `end` en commentaires.
 pub fn to_script(rec: &Recording, end: &FinalState) -> String {
     let mut out = format!("// Session enregistrée par Playbench ({} frames).\n", rec.ticks.len());
-    out += &format!("spawn_player({:?});\n", rec.spawn);
-    for (held, n) in runs(&rec.ticks) {
+    if !rec.spawn.is_empty() {
+        out += &format!("spawn_player({:?});\n", rec.spawn);
+    }
+    for (held, n) in runs(rec.inputs()) {
         out += &input_line(&held, n);
     }
     out += "// État final : décommenter ce qui est réellement attendu.\n";

@@ -150,16 +150,20 @@ pub fn get_observed(world: &World, e: Entity, name: &str) -> Result<Dynamic, Str
     Ok((o.dynamic)(world, e).unwrap_or(Dynamic::UNIT))
 }
 
-/// Entités nommées portant le composant observé `name`, triées par nom.
-pub fn named_with(world: &mut World, name: &str) -> Result<Vec<String>, String> {
+/// Entités portant le composant observé `name` : `(nom, entité)`, les nommées
+/// d'abord (triées par nom), puis les autres (par identifiant).
+pub fn with_component(world: &mut World, name: &str) -> Result<Vec<(Option<String>, Entity)>, String> {
     let o = observers(world).into_iter().find(|o| o.name == name);
     let o = o.ok_or_else(|| format!("composant non observé : {name}"))?;
-    let mut q = world.query::<(Entity, &Name)>();
+    let mut q = world.query::<(Entity, Option<&Name>)>();
     let world = &*world;
-    let mut names: Vec<String> =
-        q.iter(world).filter(|(e, _)| (o.dynamic)(world, *e).is_some()).map(|(_, n)| n.as_str().into()).collect();
-    names.sort();
-    Ok(names)
+    let mut found: Vec<(Option<String>, Entity)> = q
+        .iter(world)
+        .filter(|(e, _)| (o.dynamic)(world, *e).is_some())
+        .map(|(e, n)| (n.map(|n| n.as_str().to_owned()), e))
+        .collect();
+    found.sort_by(|a, b| (a.0.is_none(), &a.0, a.1).cmp(&(b.0.is_none(), &b.0, b.1)));
+    Ok(found)
 }
 
 /// Tous les composants observés présents sur `e` : `(nom, valeur)`.

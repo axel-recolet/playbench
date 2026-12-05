@@ -1,5 +1,5 @@
 //! Requêtes multi-entités : `entities_with(comp)`. Faux jeu : deux caisses
-//! nommées et une sans nom ; "crate_a" avance d'1 unité par frame.
+//! nommées et une sans nom (comme les briques de Breakout) ; "crate_a" avance d'1 unité par frame.
 
 use bevy::prelude::*;
 use playbench::prelude::*;
@@ -32,11 +32,12 @@ fn run(code: &str) -> Report {
 }
 
 #[test]
-fn renvoie_les_entites_nommees_portant_le_composant_triees_par_nom() {
+fn renvoie_les_entites_portant_le_composant_nommees_d_abord() {
     let r = run(r#"let c = entities_with("Crate");
-        assert(c.len() == 2, "2 caisses nommées");
-        assert(c[0].name() == "crate_a" && c[1].name() == "crate_b", "triées");
-        assert(c[1].pos().x == 5.0, "poignée utilisable");"#);
+        assert(c.len() == 3, "2 caisses nommées et une sans nom");
+        assert(c[0].name() == "crate_a" && c[1].name() == "crate_b", "nommées, triées");
+        assert(c[1].pos().x == 5.0, "poignée utilisable");
+        assert(c[2].pos().x == 0.0, "entité sans nom utilisable");"#);
     assert!(r.passed, "{}", r.summary());
 }
 
