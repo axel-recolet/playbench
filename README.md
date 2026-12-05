@@ -13,17 +13,18 @@ spawn_player("room1/start");
 press("right", 60);
 press("jump", 1);
 step(30);
-assert(player().on_platform("B"), "le joueur doit atterrir sur B");
+assert(player().get("StandingOn") == "B", "le joueur doit atterrir sur B");
 ```
 
 ## Fonctionnalités
 
 - **Temps déterministe** : pas-à-pas, pause, accélération ; aucune dépendance à l'horloge réelle.
 - **Entrées virtuelles** : `press`, `hold`, injectées tick par tick.
-- **État sémantique** : `#[derive(Observable)]` sur vos composants donne un résumé lisible.
+- **État sémantique** : `#[derive(Observable)]` sur vos composants donne un résumé lisible
+  (`snapshot()`) et une valeur typée lisible en script (`player().get("Stats").hp`).
 - **Rapport JSON** court, pensé pour tenir dans le contexte d'un agent.
 - **Replay** : jouez au clavier avec `--record`, Playbench écrit le script Rhai équivalent.
-- **Serveur MCP** : outils `run_script` et `get_api_docs`.
+- **Serveur MCP** : outils `run_script`, `get_api_docs`, `snapshot` et `screenshot`.
 
 ## Structure
 
@@ -33,6 +34,7 @@ assert(player().on_platform("B"), "le joueur doit atterrir sur B");
 | `crates/playbench-derive` | Proc-macro `#[derive(Observable)]` |
 | `crates/playbench-mcp` | Serveur MCP (stdio) qui pilote le jeu |
 | `games/dungeon-keys` | Jeu test 2D ; chaque salle stresse une fonctionnalité |
+| `games/orchard` | Second jeu test (vue de dessus) : l'API ne dépend pas de Dungeon Keys |
 | `scenarios/` | Scénarios Rhai, aussi tests de non-régression |
 | `docs/api.md` | Référence de l'API de scénario |
 

@@ -39,12 +39,15 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 - `spawn_player(spawn_point)` : fait apparaître le joueur au point nommé
   (ex. `"room1/start"`). Erreur si le point n'existe pas.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
-- `player()` → `.on_platform(name)` : vrai si le joueur se tient sur la plateforme nommée.
 - `player()` → `.hp()` : points de vie (entier).
-- `player()` → `.room()` : nom de la salle où se trouve le joueur (ex. `"room6"`).
 - `player()` → `.has(item)` : vrai si l'inventaire du joueur contient l'objet (ex. `"key_red"`).
-- `door(name)` → `.locked()` : vrai si la porte `door_<name>` est verrouillée
-  (ex. `door("north")` → entité `door_north`). Erreur si la porte n'existe pas.
+- `player()` / `entity(name)` → `.get(comp)` : valeur du composant observable `comp`
+  (son nom de type, tel qu'affiché par `snapshot()`), `()` s'il est absent de l'entité.
+  Composant sans champ → `true` ; un seul champ → sa valeur ; plusieurs champs sans nom →
+  tableau ; champs nommés → map. Une entité référencée vaut son nom (`()` si `None`),
+  un `Vec2` une map `#{x, y}`. Erreur si aucun composant observé ne porte ce nom.
+  Dans Dungeon Keys : `player().get("StandingOn") == "B"`, `player().get("InRoom") == "room6"`,
+  `entity("door_north").get("Door").locked`.
 
 - `entity(name)` → `.pos()` : map `#{x, y}` (flottants, centre) de l'entité nommée.
 - `entity(name)` → `.cell()` : map `#{x, y}` (entiers) de sa case sur la grille
@@ -61,7 +64,7 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   ```
   B pos=(200,100) Collider{size=(160,20) one_way=true}
   ground pos=(0,-10) Collider{size=(2000,20) one_way=false}
-  player pos=(200,126) Player StandingOn(B) Velocity((0,0))
+  player pos=(200,126) Player Velocity((0,0)) StandingOn(B)
   ```
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
@@ -89,7 +92,9 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 clavier (un tick fixe par frame), et à la fermeture de la fenêtre le script de replay
 est écrit. Il contient `spawn_player(point)`, les entrées compressées (`step` si rien
 n'est tenu, `press` pour une action, `hold` pour plusieurs) puis des assertions sur
-l'état final : position du joueur à 0,01 près, PV et salle. Exemple :
+l'état final : position du joueur à 0,01 près, PV, et chaque composant observé du joueur
+à valeur simple (booléen, entier, chaîne ; ex. `assert(player().get("InRoom") == "room1", ..)`).
+Exemple :
 ```
 spawn_player("room1/start");
 step(12);

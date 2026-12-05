@@ -16,7 +16,7 @@ fn les_ticks_identiques_sont_compresses() {
         spawn: "room1/start".into(),
         ticks: ticks(&[(&[], 10), (&["right"], 60), (&["jump", "right"], 1), (&["right", "jump"], 2)]),
     };
-    let end = FinalState { pos: Vec2::new(200.0, 126.004), hp: None, room: None };
+    let end = FinalState { pos: Vec2::new(200.0, 126.004), hp: None, observed: vec![] };
     let script = to_script(&rec, &end);
     let body: Vec<&str> = script.lines().filter(|l| !l.starts_with("//")).collect();
     assert_eq!(
@@ -33,12 +33,14 @@ fn les_ticks_identiques_sont_compresses() {
 }
 
 #[test]
-fn pv_et_salle_finaux_deviennent_des_assertions() {
+fn pv_et_composants_finaux_deviennent_des_assertions() {
     let rec = Recording { spawn: "s".into(), ticks: vec![] };
-    let end = FinalState { pos: Vec2::ZERO, hp: Some(2), room: Some("room4".into()) };
+    let observed = vec![("InRoom".into(), r#""room4""#.into()), ("Armed".into(), "true".into())];
+    let end = FinalState { pos: Vec2::ZERO, hp: Some(2), observed };
     let script = to_script(&rec, &end);
     assert!(script.contains(r#"assert(player().hp() == 2, "PV finaux = 2");"#), "{script}");
-    assert!(script.contains(r#"assert(player().room() == "room4", "salle finale = room4");"#), "{script}");
+    assert!(script.contains(r#"assert(player().get("InRoom") == "room4", "InRoom final");"#), "{script}");
+    assert!(script.contains(r#"assert(player().get("Armed") == true, "Armed final");"#), "{script}");
 }
 
 /// Faux jeu : le joueur apparaît sur "start" et avance d'1 unité par tick sur "right".

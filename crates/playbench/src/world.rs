@@ -8,23 +8,9 @@ use bevy::prelude::*;
 #[derive(Component, Default, Debug, Observable)]
 pub struct Player;
 
-/// Plateforme sur laquelle se tient le joueur (entité nommée via `Name`).
-#[derive(Component, Default, Debug, Observable)]
-pub struct StandingOn(pub Option<Entity>);
-
 /// Objets portés par le joueur, désignés par nom (ex. `"key_red"`).
 #[derive(Component, Default, Debug, Observable)]
 pub struct Inventory(pub Vec<String>);
-
-/// Porte, nommée `door_<nom>` (ex. `"door_north"` pour `door("north")`).
-#[derive(Component, Debug, Observable)]
-pub struct Door {
-    pub locked: bool,
-}
-
-/// Salle où se trouve le joueur (ex. `"room6"`).
-#[derive(Component, Default, Debug, Observable)]
-pub struct InRoom(pub String);
 
 /// Points de vie du joueur.
 #[derive(Component, Debug, Observable)]

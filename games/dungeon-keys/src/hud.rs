@@ -2,6 +2,7 @@
 //! `ui_text` dans les scénarios.
 
 use bevy::prelude::*;
+use crate::rooms::InRoom;
 use playbench::prelude::*;
 
 /// Texte du HUD mis à jour à partir de l'état du joueur.

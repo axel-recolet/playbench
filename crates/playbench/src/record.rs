@@ -15,7 +15,8 @@ pub struct Recording {
 pub struct FinalState {
     pub pos: Vec2,
     pub hp: Option<i32>,
-    pub room: Option<String>,
+    /// Composants observés du joueur à valeur simple : `(nom, littéral Rhai)`.
+    pub observed: Vec<(String, String)>,
 }
 
 /// Génère le script Rhai qui rejoue `rec` et vérifie `end`.
@@ -30,8 +31,8 @@ pub fn to_script(rec: &Recording, end: &FinalState) -> String {
     if let Some(hp) = end.hp {
         out += &format!("assert(player().hp() == {hp}, \"PV finaux = {hp}\");\n");
     }
-    if let Some(room) = &end.room {
-        out += &format!("assert(player().room() == {room:?}, \"salle finale = {room}\");\n");
+    for (name, value) in &end.observed {
+        out += &format!("assert(player().get({name:?}) == {value}, \"{name} final\");\n");
     }
     out
 }

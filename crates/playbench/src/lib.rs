@@ -21,6 +21,8 @@ pub mod time;
 pub mod world;
 
 pub use script::run_script;
+/// Réexporté pour le code généré par `#[derive(Observable)]`.
+pub use rhai;
 
 pub mod prelude {
     pub use crate::input::VirtualInput;
@@ -28,7 +30,7 @@ pub mod prelude {
     pub use crate::report::Report;
     pub use crate::run_script;
     pub use crate::time::TimeMode;
-    pub use crate::world::{Cell, Door, GameEvent, Health, InRoom, Inventory, Player, PlayerSpawner, SpawnPoint, StandingOn};
+    pub use crate::world::{Cell, GameEvent, Health, Inventory, Player, PlayerSpawner, SpawnPoint};
     pub use crate::PlaybenchPlugin;
 }
 
@@ -54,12 +56,9 @@ impl Plugin for PlaybenchPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<input::VirtualInput>().add_message::<world::GameEvent>();
         observe::ObserveAppExt::observe::<world::Player>(app);
-        observe::ObserveAppExt::observe::<world::StandingOn>(app);
         observe::ObserveAppExt::observe::<world::Inventory>(app);
-        observe::ObserveAppExt::observe::<world::Door>(app);
         observe::ObserveAppExt::observe::<world::Cell>(app);
         observe::ObserveAppExt::observe::<world::Health>(app);
-        observe::ObserveAppExt::observe::<world::InRoom>(app);
         if let Some(path) = self.record.clone() {
             time::enable_stepped(app, time::TimeMode::Recording);
             recorder::plugin(app, path);

@@ -3,4 +3,4 @@ spawn_player("room1/start");
 press("right", 60);
 press("jump", 1);
 step(30);
-assert(player().on_platform("B"), "le joueur doit atterrir sur B");
+assert(player().get("StandingOn") == "B", "le joueur doit atterrir sur B");

@@ -1,9 +1,9 @@
 //! Fonctions exposées aux scénarios Rhai (voir docs/api.md).
 
 use crate::input::VirtualInput;
-use crate::observe::snapshot;
+use crate::observe::{get_observed, snapshot};
 use crate::script::Shared;
-use crate::world::{GameEvent, Player, PlayerSpawner, SpawnPoint, StandingOn, find_named};
+use crate::world::{GameEvent, Player, PlayerSpawner, SpawnPoint, find_named};
 use bevy::prelude::*;
 use rhai::{Array, Dynamic, Engine, EvalAltResult, Map};
 
@@ -40,7 +40,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_type_with_name::<PlayerHandle>("Player");
     engine.register_fn("player", move || PlayerHandle(s.clone()));
     engine.register_fn("pos", |p: &mut PlayerHandle| pos(&p.0));
-    engine.register_fn("on_platform", |p: &mut PlayerHandle, name: &str| on_platform(&p.0, name));
+    engine.register_fn("get", |p: &mut PlayerHandle, comp: &str| player_get(&p.0, comp));
     crate::api_room::register(&mut engine, session);
     crate::api_entity::register(&mut engine, session);
     crate::api_time::register(&mut engine, session);
@@ -106,12 +106,11 @@ fn pos(s: &Shared) -> RhaiResult<Map> {
     Ok(map)
 }
 
-fn on_platform(s: &Shared, name: &str) -> RhaiResult<bool> {
+fn player_get(s: &Shared, comp: &str) -> RhaiResult<Dynamic> {
     let mut s = s.borrow_mut();
     let world = s.app.world_mut();
     let player = player_entity(world)?;
-    let on = world.get::<StandingOn>(player).and_then(|o| o.0);
-    Ok(on.and_then(|e| world.get::<Name>(e)).is_some_and(|n| n.as_str() == name))
+    Ok(get_observed(world, player, comp)?)
 }
 
 /// Résumé de l'état sémantique, renvoyé au script et ajouté au rapport.

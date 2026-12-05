@@ -3,7 +3,9 @@
 
 use crate::input::VirtualInput;
 use crate::record::{FinalState, Recording, to_script};
-use crate::world::{Health, InRoom, Player, SpawnPoint};
+use crate::observe::all_observed;
+use crate::world::{Health, Player, SpawnPoint};
+use rhai::Dynamic;
 use bevy::app::OnAppExitSystems;
 use bevy::prelude::*;
 use std::path::PathBuf;
@@ -50,11 +52,24 @@ fn write_on_exit(world: &mut World, mut done: Local<bool>) {
 }
 
 fn final_state(world: &mut World) -> Option<FinalState> {
-    let mut q = world.query_filtered::<(&Transform, Option<&Health>, Option<&InRoom>), With<Player>>();
-    let (t, hp, room) = q.iter(world).next()?;
-    Some(FinalState {
-        pos: t.translation.truncate(),
-        hp: hp.map(|h| h.hp),
-        room: room.map(|r| r.0.clone()),
-    })
+    let mut q = world.query_filtered::<(Entity, &Transform, Option<&Health>), With<Player>>();
+    let (e, t, hp) = q.iter(world).next()?;
+    let (pos, hp) = (t.translation.truncate(), hp.map(|h| h.hp));
+    let observed = all_observed(world, e)
+        .into_iter()
+        .filter(|(name, _)| *name != "Player")
+        .filter_map(|(name, v)| Some((name.to_string(), literal(&v)?)))
+        .collect();
+    Some(FinalState { pos, hp, observed })
+}
+
+/// Littéral Rhai d'une valeur simple (booléen, entier, chaîne) ; `None` sinon.
+fn literal(v: &Dynamic) -> Option<String> {
+    if let Ok(b) = v.as_bool() {
+        return Some(b.to_string());
+    }
+    if let Ok(i) = v.as_int() {
+        return Some(i.to_string());
+    }
+    v.clone().into_string().ok().map(|s| format!("{s:?}"))
 }

@@ -5,6 +5,10 @@ use crate::movement::move_player;
 use bevy::prelude::*;
 use playbench::prelude::*;
 
+/// Salle où se trouve le joueur (ex. `"room6"`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct InRoom(pub String);
+
 /// Zone d'une salle, de `min_x` (inclus) à `max_x` (exclu), nommée par son `Name`.
 #[derive(Component)]
 pub struct RoomZone {
@@ -22,7 +26,7 @@ const ZONES: [(&str, f32, f32); 6] = [
 ];
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Startup, setup).add_systems(FixedUpdate, update_room.after(move_player));
+    app.observe::<InRoom>().add_systems(Startup, setup).add_systems(FixedUpdate, update_room.after(move_player));
 }
 
 fn setup(mut commands: Commands) {
