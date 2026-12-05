@@ -22,6 +22,12 @@ pub struct Door {
     pub locked: bool,
 }
 
+/// Points de vie du joueur.
+#[derive(Component, Debug, Observable)]
+pub struct Health {
+    pub hp: i32,
+}
+
 /// Case d'une entité sur la grille du jeu (ex. caisse à pousser).
 #[derive(Component, Default, Debug, Clone, Copy, PartialEq, Eq, Observable)]
 pub struct Cell {

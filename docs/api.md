@@ -10,6 +10,10 @@ le jeu plante avant d'écrire le rapport).
 
 ## Temps
 - `step(frames)` : avance de N frames (60 frames = 1 s), sans entrée.
+- `wait_until(cond, max)` : avance frame par frame jusqu'à ce que la closure `cond`
+  renvoie vrai (testée avant chaque frame) ; renvoie le nombre de frames attendues
+  (0 si déjà vraie). Erreur si elle est encore fausse après `max` frames.
+  Ex. : `wait_until(|| entity("enemy").pos().x > 2900.0, 300);`
 
 ## Entrées
 - `press(action, frames)` : maintient une action pendant N frames, **en avançant
@@ -27,6 +31,7 @@ le jeu plante avant d'écrire le rapport).
   (ex. `"room1/start"`). Erreur si le point n'existe pas.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` → `.on_platform(name)` : vrai si le joueur se tient sur la plateforme nommée.
+- `player()` → `.hp()` : points de vie (entier).
 - `player()` → `.has(item)` : vrai si l'inventaire du joueur contient l'objet (ex. `"key_red"`).
 - `door(name)` → `.locked()` : vrai si la porte `door_<name>` est verrouillée
   (ex. `door("north")` → entité `door_north`). Erreur si la porte n'existe pas.
@@ -57,4 +62,4 @@ le jeu plante avant d'écrire le rapport).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté
-`player().hp()`, `.room()`, action `"interact"`.
+`.room()`, action `"interact"`.

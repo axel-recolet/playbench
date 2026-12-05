@@ -25,7 +25,7 @@ fn fake_app() -> App {
 
 fn spawn(world: &mut World, at: Vec2) {
     let inv = Inventory(vec!["gem".into()]);
-    world.spawn((Player, StandingOn(None), inv, Transform::from_translation(at.extend(0.0))));
+    world.spawn((Player, StandingOn(None), inv, Health { hp: 3 }, Transform::from_translation(at.extend(0.0))));
 }
 
 fn walk(
@@ -151,4 +151,26 @@ fn entity_donne_la_position_et_la_case() {
 fn entity_inconnue_ou_sans_case_est_une_erreur() {
     assert!(!run(r#"entity("nulle_part").pos();"#).passed);
     assert!(!run(r#"entity("K").cell();"#).passed);
+}
+
+#[test]
+fn hp_lit_les_points_de_vie() {
+    let r = run(r#"spawn_player("start"); assert(player().hp() == 3, "3 PV");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn wait_until_avance_jusqu_a_la_condition() {
+    let r = run(r#"let n = wait_until(|| entity("runner").pos().x >= 35.0, 100);
+        assert(n == 5, "5 frames");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 5);
+}
+
+#[test]
+fn wait_until_echoue_au_dela_du_maximum() {
+    let r = run(r#"wait_until(|| false, 10);"#);
+    assert!(!r.passed);
+    assert_eq!(r.frames, 10);
+    assert!(r.events[0].detail.contains("10 frames"), "{}", r.events[0].detail);
 }

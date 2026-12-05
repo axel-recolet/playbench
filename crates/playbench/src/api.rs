@@ -34,10 +34,11 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("on_platform", |p: &mut PlayerHandle, name: &str| on_platform(&p.0, name));
     crate::api_room::register(&mut engine, session);
     crate::api_entity::register(&mut engine, session);
+    crate::api_time::register(&mut engine, session);
     engine
 }
 
-fn step(s: &Shared, n: i64) {
+pub(crate) fn step(s: &Shared, n: i64) {
     let mut s = s.borrow_mut();
     for _ in 0..n.max(0) {
         s.app.update();
