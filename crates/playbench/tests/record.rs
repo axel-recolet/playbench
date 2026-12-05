@@ -88,3 +88,30 @@ fn une_session_enregistree_se_rejoue_a_l_identique() {
     assert!(replay.passed, "{}\n{script}", replay.summary());
     assert_eq!(replay.assertions.len(), 2);
 }
+
+/// Comme `bevy_window` : la sortie est émise dans `Last` (fenêtre fermée), et
+/// `OnAppExitSystems` est ordonné après.
+#[test]
+fn le_replay_est_ecrit_quand_la_sortie_est_emise_dans_last() {
+    #[derive(Resource)]
+    struct CloseNow;
+    let path = std::env::temp_dir().join("playbench_record_last_test.rhai");
+    let _ = std::fs::remove_file(&path);
+    let mut app = fake_app(playbench::PlaybenchPlugin { record: Some(path.clone()), ..default() });
+    let close = |c: Option<Res<CloseNow>>, mut exit: MessageWriter<AppExit>| {
+        if c.is_some() {
+            exit.write(AppExit::Success);
+        }
+    };
+    app.add_systems(Last, close);
+    app.configure_sets(Last, bevy::app::OnAppExitSystems.after(close));
+    app.finish();
+    app.cleanup();
+    app.update();
+    update_holding(&mut app, &["right"], 2);
+    app.insert_resource(CloseNow);
+    update_holding(&mut app, &[], 1);
+    assert!(app.should_exit().is_some());
+    let script = std::fs::read_to_string(&path).expect("script écrit avant la sortie");
+    assert!(script.contains("press(\"right\", 2);"), "{script}");
+}

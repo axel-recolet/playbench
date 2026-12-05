@@ -4,6 +4,7 @@
 use crate::input::VirtualInput;
 use crate::record::{FinalState, Recording, to_script};
 use crate::world::{Health, InRoom, Player, SpawnPoint};
+use bevy::app::OnAppExitSystems;
 use bevy::prelude::*;
 use std::path::PathBuf;
 
@@ -15,7 +16,8 @@ pub(crate) fn plugin(app: &mut App, path: PathBuf) {
     app.insert_resource(RecordPath(path))
         .init_resource::<Recording>()
         .add_systems(FixedFirst, record_tick)
-        .add_systems(Last, write_on_exit);
+        // Après la sortie émise par `bevy_window` (fenêtre fermée), elle aussi dans `Last`.
+        .add_systems(Last, write_on_exit.in_set(OnAppExitSystems));
 }
 
 fn record_tick(
