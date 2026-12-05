@@ -1,0 +1,7 @@
+// Salle 2 : la clé rouge ouvre la porte nord.
+spawn_player("room2/start");
+assert(door("north").locked(), "porte verrouillée au départ");
+walk_to("key_red");
+assert(player().has("key_red"), "clé ramassée");
+walk_to("door_north");
+assert(!door("north").locked(), "porte ouverte avec la clé");
