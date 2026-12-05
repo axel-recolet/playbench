@@ -79,6 +79,12 @@ impl Report {
     }
 }
 
+/// Chemin du rapport : `$PLAYBENCH_REPORT` s'il est défini (passé en argument
+/// pour rester testable), sinon `target/playbench/report.json`.
+pub fn report_path(env: Option<String>) -> String {
+    env.unwrap_or_else(|| "target/playbench/report.json".into())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,5 +123,20 @@ mod tests {
         let mut r = report();
         r.record("ok", true);
         assert_eq!(r.summary(), "PASS s.rhai (90 frames, 1/1 assertions)");
+    }
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::*;
+
+    #[test]
+    fn chemin_par_defaut_sans_variable() {
+        assert_eq!(report_path(None), "target/playbench/report.json");
+    }
+
+    #[test]
+    fn la_variable_playbench_report_remplace_le_chemin() {
+        assert_eq!(report_path(Some("x/r.json".into())), "x/r.json");
     }
 }

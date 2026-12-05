@@ -8,4 +8,6 @@ license.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = { workspace = true }
-# TODO : choisir un SDK MCP Rust (ex. rmcp) ou implémenter JSON-RPC stdio à la main.
+rmcp = { version = "3.12", features = ["server", "transport-io", "macros"] }
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "io-std", "process"] }
+schemars = "1.2"

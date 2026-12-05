@@ -1,7 +1,8 @@
 //! Exécution d'un scénario Rhai : le script pilote directement la boucle
 //! du jeu (`App::update`), de façon synchrone et donc déterministe.
 
-use crate::{api, report::Report};
+use crate::api;
+use crate::report::{Report, report_path};
 use bevy::prelude::*;
 use std::{cell::RefCell, path::Path, rc::Rc};
 
@@ -40,7 +41,7 @@ pub(crate) fn run_file(app: App, path: &Path) -> AppExit {
             r
         }
     };
-    if let Err(e) = report.write("target/playbench/report.json") {
+    if let Err(e) = report.write(&report_path(std::env::var("PLAYBENCH_REPORT").ok())) {
         eprintln!("playbench : écriture du rapport impossible : {e}");
     }
     println!("{}", report.summary());
