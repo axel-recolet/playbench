@@ -7,6 +7,7 @@ extern crate self as playbench;
 
 mod api;
 mod api_entity;
+mod api_events;
 mod api_room;
 mod api_time;
 pub mod input;
@@ -24,7 +25,7 @@ pub mod prelude {
     pub use crate::report::Report;
     pub use crate::run_script;
     pub use crate::time::TimeMode;
-    pub use crate::world::{Cell, Door, Health, Inventory, Player, PlayerSpawner, SpawnPoint, StandingOn};
+    pub use crate::world::{Cell, Door, GameEvent, Health, Inventory, Player, PlayerSpawner, SpawnPoint, StandingOn};
     pub use crate::PlaybenchPlugin;
 }
 
@@ -46,7 +47,7 @@ impl PlaybenchPlugin {
 
 impl Plugin for PlaybenchPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<input::VirtualInput>();
+        app.init_resource::<input::VirtualInput>().add_message::<world::GameEvent>();
         observe::ObserveAppExt::observe::<world::Player>(app);
         observe::ObserveAppExt::observe::<world::StandingOn>(app);
         observe::ObserveAppExt::observe::<world::Inventory>(app);

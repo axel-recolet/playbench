@@ -48,6 +48,15 @@ impl Report {
         self.events.push(LogEntry { frame, kind, detail });
     }
 
+    /// Les `n` derniers événements du jeu (hors snapshots et erreurs), une ligne chacun.
+    fn last_game_events(&self, n: usize) -> String {
+        let game: Vec<&LogEntry> =
+            self.events.iter().filter(|e| !matches!(e.kind.as_str(), "snapshot" | "script_error")).collect();
+        let tail = &game[game.len().saturating_sub(n)..];
+        tail.iter().map(|e| format!("
+  frame {} : {} {}", e.frame, e.kind, e.detail)).collect()
+    }
+
     /// Écrit le rapport JSON (crée le dossier si besoin).
     pub fn write(&self, path: &str) -> std::io::Result<()> {
         let path = std::path::Path::new(path);
@@ -70,6 +79,9 @@ impl Report {
         for a in self.assertions.iter().filter(|a| !a.ok) {
             out += &format!("
   frame {} : {}", a.frame, a.expr);
+        }
+        if !self.passed {
+            out += &self.last_game_events(5);
         }
         for e in self.events.iter().filter(|e| e.kind == "script_error") {
             out += &format!("

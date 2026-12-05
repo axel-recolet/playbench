@@ -19,7 +19,7 @@ fn fake_app() -> App {
         c.spawn((Name::new("box"), Cell { x: 3, y: 0 }, Transform::from_xyz(40.0, 0.0, 0.0)));
         c.spawn((Name::new("door_n"), Door { locked: true }, Transform::default()));
     });
-    app.add_systems(FixedUpdate, (walk, run_away));
+    app.add_systems(FixedUpdate, (walk, run_away, announce).chain());
     app
 }
 
@@ -42,6 +42,15 @@ fn walk(
         }
         if t.translation.x >= 10.0 {
             on.0 = names.iter().find(|(_, n)| n.as_str() == "B").map(|(e, _)| e);
+        }
+    }
+}
+
+/// Signale le passage du joueur en x = 7.
+fn announce(q: Query<&Transform, With<Player>>, mut out: MessageWriter<GameEvent>) {
+    for t in &q {
+        if t.translation.x == 7.0 {
+            out.write(GameEvent { kind: "reached".into(), detail: "x=7".into() });
         }
     }
 }
@@ -117,7 +126,8 @@ fn walk_to_s_arrete_contre_un_obstacle() {
 fn walk_to_echoue_si_la_cible_reste_hors_d_atteinte() {
     let r = run(r#"spawn_player("start"); walk_to("runner");"#);
     assert!(!r.passed);
-    assert!(r.events[0].detail.contains("runner"), "{}", r.events[0].detail);
+    let err = r.events.iter().find(|e| e.kind == "script_error").unwrap();
+    assert!(err.detail.contains("runner"), "{}", err.detail);
 }
 
 #[test]
@@ -173,4 +183,25 @@ fn wait_until_echoue_au_dela_du_maximum() {
     assert!(!r.passed);
     assert_eq!(r.frames, 10);
     assert!(r.events[0].detail.contains("10 frames"), "{}", r.events[0].detail);
+}
+
+#[test]
+fn les_evenements_du_jeu_vont_dans_le_rapport() {
+    let r = run(r#"spawn_player("start"); press("right", 3);"#);
+    let e = r.events.iter().find(|e| e.kind == "reached").expect("événement absent");
+    assert_eq!((e.frame, e.detail.as_str()), (2, "x=7"));
+}
+
+#[test]
+fn events_et_last_event_lisent_le_journal() {
+    let r = run(r#"spawn_player("start"); press("right", 3);
+        assert(events("reached") == ["x=7"], "liste"); assert(events("autre") == [], "vide");
+        assert(last_event("reached") == "x=7", "dernier"); assert(last_event("autre") == (), "aucun");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn un_echec_affiche_les_derniers_evenements_du_jeu() {
+    let r = run(r#"spawn_player("start"); press("right", 3); assert(false, "raté");"#);
+    assert!(r.summary().contains("reached x=7"), "{}", r.summary());
 }

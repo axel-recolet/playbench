@@ -35,6 +35,13 @@ pub struct Cell {
     pub y: i32,
 }
 
+/// Événement du jeu (ex. `death`, `respawn`), copié dans le rapport par Playbench.
+#[derive(Message, Debug, Clone)]
+pub struct GameEvent {
+    pub kind: String,
+    pub detail: String,
+}
+
 /// Point d'apparition, désigné par son `Name` (ex. `"room1/start"`).
 #[derive(Component, Default, Debug)]
 pub struct SpawnPoint;

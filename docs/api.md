@@ -52,13 +52,22 @@ le jeu plante avant d'écrire le rapport).
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
 
+## Événements du jeu
+Le jeu signale ses événements (ex. `death`, `respawn`, `checkpoint`) ; chacun est
+ajouté au rapport avec sa frame.
+- `events(kind)` : tableau des détails (chaînes) des événements de ce type, dans l'ordre
+  (`[]` si aucun). Ex. : `events("death") == ["spikes"]`.
+- `last_event(kind)` : détail du dernier événement de ce type, ou `()` si aucun.
+
 ## Vérifications
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
 
 ## Rapport
 - JSON dans `target/playbench/report.json` (ou `$PLAYBENCH_REPORT`) : `scenario`, `passed`, `frames`,
-  `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`script_error`, `snapshot`).
-- stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec (les snapshots n'y figurent pas).
+  `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`frame`, `kind`, `detail` :
+  événements du jeu, `script_error`, `snapshot`).
+- stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec ;
+  en cas d'échec, aussi les 5 derniers événements du jeu (les snapshots n'y figurent pas).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté
