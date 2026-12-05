@@ -54,24 +54,57 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
 
 ## Feuille de route
-Priorité au développement de l'outil (API, jeux test) ; l'outillage vient après.
+Mesure du succès : **Playbench trouve des bugs qu'un humain aurait trouvés en jouant**.
+Leçon fondatrice : dans Dungeon Keys, tous les scénarios écrits par l'agent passaient
+alors que le niveau était cassé (trous, chute infinie, caisse hors salle, joueur coincé) ;
+c'est un humain qui a trouvé ces bugs en jouant. Un scénario ne vérifie que ce que son
+auteur pense à tester.
 
-### Développement
-1. [x] `walk_to` en 2D : deux axes à la fois (`left`/`right`, `up`/`down`), chaque axe
-   s'arrête seul ; utilisé dans Orchard (`02_walk_to.rhai`)
-2. [x] Contrat restant : `Health` et `Inventory` vivent dans les jeux ; `hp()`/`has()`
-   remplacés par `get("Health").hp` et `get("Inventory").contains(item)`
-3. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` pour vérifier un ensemble
-   (toutes les pommes ramassées, tous les ennemis morts)
-4. [ ] Exploration à graine fixe : entrées aléatoires déterministes pour chercher des
-   blocages ou plantages, avec script de replay du cas trouvé
+### Fait
+- [x] `walk_to` en 2D, contrat `world.rs` détaché du jeu (`Health`, `Inventory`,
+  `StandingOn`… vivent dans les jeux, lus via `get(comp)`)
+- [x] Vue ASCII 2D `ascii(cols, rows)` et vue automatique `fail_view` au premier échec
+
+### 1. Découvrir des bugs sans scénario
+1. [ ] Invariants : règles déclarées une fois et vérifiées à chaque frame (ex.
+   `invariant("au-dessus du vide", || player().pos().y > -100.0)`) ; la première
+   violation est rapportée avec sa frame et une vue ASCII
+2. [ ] Exploration à graine fixe : entrées aléatoires déterministes (avec biais :
+   avancer, sauter) sous invariants ; détecte chutes, blocages (position immobile
+   malgré les entrées), morts répétées ; produit le script de replay minimal du cas
+3. [ ] Critère de validation : l'exploration retrouve seule les 4 bugs de Dungeon Keys
+   (réintroduits dans une branche de test)
+
+### 2. Des tests de non-régression qui survivent aux changements
+4. [ ] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus
+   générer d'assertions exactes sur tout l'état final (position, `RespawnAt`…), seulement
+   ce que l'humain marque comme attendu
 5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario
-6. [x] Contrat `world.rs` détaché du plateformer : `StandingOn`, `Door`, `InRoom` vivent
-   dans Dungeon Keys ; les scénarios les lisent via `get(comp)` (composants observables)
-7. [ ] Vues ASCII en 3D : plusieurs projections du monde (dessus X/Z, côté X/Y,
-   face Z/Y) à partir des `Aabb` des meshes ; à faire avec un jeu test 3D
+
+### 3. Marcher sur un vrai jeu
+6. [ ] Vue ASCII basée sur l'`Aabb` de Bevy (sprites texturés, meshes) au lieu de
+   `Sprite::custom_size` ; repli si le rendu est absent
+7. [ ] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
+   friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`)
+8. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` (toutes les pommes ramassées)
+
+### 4. 3D (seulement avec un jeu test 3D)
+9. [ ] Requêtes sémantiques d'abord : sol sous le joueur, ligne de vue, entités dans un rayon
+10. [ ] Vue ASCII de dessus en coupe (tranche autour de la hauteur du joueur), hauteur
+    en chiffres `0`–`9` ; pas de triple projection (coûteuse, aplatit les étages,
+    caractères non carrés) ; PNG pour le rendu
 
 ### Plus tard (outillage)
 - [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
   manuel (`actions/checkout` ne le gère pas)
 - [ ] Publier les crates : doc, exemples, `cargo publish`
+
+## Revue critique
+À la fin de chaque point de la feuille de route (et avant d'en commencer un), ou sur
+`/critique` : relire la mesure du succès ci-dessus et répondre honnêtement, en 10 lignes
+au plus :
+- Qu'est-ce que ce travail a permis de trouver ou d'empêcher comme bug réel ?
+- Qu'est-ce qui a été trouvé par un humain et que l'outil aurait dû trouver ?
+- Le prochain point est-il toujours le plus utile ? Sinon, réordonner la feuille de route.
+- Une fonctionnalité existe-t-elle sans usage réel dans un scénario ? La retirer ou l'utiliser.
+Ne pas complaire : si le projet dérive, le dire et proposer la correction.
