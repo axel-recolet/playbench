@@ -4,6 +4,10 @@ Doc destinée à l'agent : elle doit rester exacte et à jour.
 Exécution : `cargo run -p dungeon-keys -- --playbench scenario.rhai` (sans fenêtre ;
 ajouter `--window` pour voir). Le jeu n'avance que lorsque le scénario le demande.
 
+Via MCP : `get_api_docs` renvoie cette page, `run_script(code)` exécute un scénario
+dans un nouveau processus du jeu et renvoie le rapport JSON (ou la fin de stderr si
+le jeu plante avant d'écrire le rapport).
+
 ## Temps
 - `step(frames)` : avance de N frames (60 frames = 1 s), sans entrée.
 
@@ -32,7 +36,7 @@ ajouter `--window` pour voir). Le jeu n'avance que lorsque le scénario le deman
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
 
 ## Rapport
-- JSON dans `target/playbench/report.json` : `scenario`, `passed`, `frames`,
+- JSON dans `target/playbench/report.json` (ou `$PLAYBENCH_REPORT`) : `scenario`, `passed`, `frames`,
   `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`script_error`, `snapshot`).
 - stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec (les snapshots n'y figurent pas).
 - Code de sortie non nul si une assertion échoue ou si le script plante.

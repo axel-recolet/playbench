@@ -1,0 +1,53 @@
+//! Outils MCP : `run_script` et `get_api_docs`.
+
+use crate::runner;
+use rmcp::handler::server::{router::tool::ToolRouter, wrapper::Parameters};
+use rmcp::model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig};
+use rmcp::{ErrorData, ServerHandler, schemars, tool, tool_handler, tool_router};
+use serde::Deserialize;
+
+/// Documentation de l'API Rhai, embarquée à la compilation.
+pub const API_DOCS: &str = include_str!("../../../docs/api.md");
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct RunScriptArgs {
+    /// Code du scénario Rhai (voir get_api_docs).
+    pub code: String,
+}
+
+#[derive(Clone)]
+pub struct Playbench {
+    tool_router: ToolRouter<Self>,
+}
+
+#[tool_router]
+impl Playbench {
+    pub fn new() -> Self {
+        Self { tool_router: Self::tool_router() }
+    }
+
+    #[tool(description = "Exécute un scénario Rhai de façon déterministe dans le jeu \
+        et renvoie le rapport JSON (passed, frames, assertions, events). \
+        Lire get_api_docs avant d'écrire un scénario.")]
+    async fn run_script(
+        &self,
+        Parameters(args): Parameters<RunScriptArgs>,
+    ) -> Result<CallToolResult, ErrorData> {
+        match runner::run(&args.code).await {
+            Ok(text) => Ok(CallToolResult::success(vec![ContentBlock::text(text)])),
+            Err(e) => Ok(CallToolResult::error(vec![ContentBlock::text(e.to_string())])),
+        }
+    }
+
+    #[tool(description = "Renvoie la documentation de l'API de scénario Rhai.")]
+    async fn get_api_docs(&self) -> Result<CallToolResult, ErrorData> {
+        Ok(CallToolResult::success(vec![ContentBlock::text(API_DOCS)]))
+    }
+}
+
+#[tool_handler(router = self.tool_router)]
+impl ServerHandler for Playbench {
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+    }
+}
