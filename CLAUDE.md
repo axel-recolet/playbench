@@ -55,8 +55,8 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 Priorité au développement de l'outil (API, jeux test) ; l'outillage vient après.
 
 ### Développement
-1. [ ] `walk_to` en 2D : aujourd'hui horizontal seulement (biais plateformer) ; le rendre
-   utilisable dans Orchard (vue de dessus)
+1. [x] `walk_to` en 2D : deux axes à la fois (`left`/`right`, `up`/`down`), chaque axe
+   s'arrête seul ; utilisé dans Orchard (`02_walk_to.rhai`)
 2. [ ] Contrat restant : `Health` et `Inventory` encore dans `world.rs` ; les lire via
    `get(comp)` et déplacer côté jeu ce qui n'est pas générique
 3. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` pour vérifier un ensemble

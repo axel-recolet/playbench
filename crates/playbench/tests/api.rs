@@ -29,6 +29,8 @@ fn fake_app() -> App {
         for (name, x) in [("deep", -30.0), ("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
             c.spawn((Name::new(name), Transform::from_xyz(x, 0.0, 0.0)));
         }
+        c.spawn((Name::new("NE"), Transform::from_xyz(9.0, 4.0, 0.0)));
+        c.spawn((Name::new("S"), Transform::from_xyz(5.0, -3.0, 0.0)));
         c.spawn((Name::new("hud/hp"), Text::new("PV 3")));
         c.spawn((Name::new("box"), Cell { x: 3, y: 0 }, Transform::from_xyz(40.0, 0.0, 0.0)));
         c.spawn((Name::new("door_n"), Door { locked: true }, Transform::default()));
@@ -54,6 +56,12 @@ fn walk(
         }
         if input.is_held("left") {
             t.translation.x -= 1.0;
+        }
+        if input.is_held("up") {
+            t.translation.y += 1.0;
+        }
+        if input.is_held("down") {
+            t.translation.y -= 1.0;
         }
         if t.translation.x <= -20.0 {
             t.translation.x = 5.0; // trou : renvoie au départ
@@ -283,4 +291,20 @@ fn hold_until_echoue_apres_max_et_relache() {
         try { hold_until(["right"], || false, 4); } catch {}
         step(2); assert(player().pos().x == 9.0, "relâché malgré l'erreur");"#);
     assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn walk_to_avance_en_diagonale_vers_une_cible_2d() {
+    let r = run(r#"spawn_player("start"); walk_to("NE");
+        assert(player().pos().x == 9.0, "x"); assert(player().pos().y == 4.0, "y");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 4);
+}
+
+#[test]
+fn walk_to_descend_sans_bouger_en_x() {
+    let r = run(r#"spawn_player("start"); walk_to("S");
+        assert(player().pos().x == 5.0, "x"); assert(player().pos().y == -3.0, "y");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 3);
 }
