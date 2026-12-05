@@ -19,7 +19,8 @@ pub struct Velocity(pub Vec2);
 
 pub fn plugin(app: &mut App) {
     app.insert_resource(PlayerSpawner(spawn_player))
-        .add_systems(Startup, setup);
+        .add_systems(Startup, setup)
+        .add_systems(PostStartup, spawn_for_human);
 }
 
 fn setup(mut commands: Commands) {
@@ -36,6 +37,13 @@ fn block(commands: &mut Commands, name: &str, at: Vec2, size: Vec2, one_way: boo
         Transform::from_translation(at.extend(0.0)),
         Sprite::from_color(Color::srgb(0.4, 0.4, 0.4), size),
     ));
+}
+
+/// En temps réel (partie humaine), le joueur apparaît seul au départ.
+fn spawn_for_human(world: &mut World) {
+    if *world.resource::<TimeMode>() == TimeMode::RealTime {
+        spawn_player(world, Vec2::new(0.0, 16.0));
+    }
 }
 
 /// Fait apparaître le joueur (appelé par Playbench ou au démarrage du jeu).
