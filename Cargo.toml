@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/playbench", "crates/playbench-mcp", "games/dungeon-keys"]
+members = ["crates/playbench", "crates/playbench-derive", "crates/playbench-mcp", "games/dungeon-keys"]
 
 [workspace.package]
 edition = "2024"
@@ -15,3 +15,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 anyhow = "1"
 playbench = { path = "crates/playbench" }
+playbench-derive = { path = "crates/playbench-derive" }

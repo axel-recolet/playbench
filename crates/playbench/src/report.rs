@@ -38,8 +38,13 @@ impl Report {
     /// Enregistre une erreur fatale du script (ex. erreur Rhai).
     pub fn fail(&mut self, detail: &str) {
         self.passed = false;
+        self.event("script_error", detail);
+    }
+
+    /// Ajoute un événement au journal.
+    pub fn event(&mut self, kind: &str, detail: &str) {
         let frame = self.frames;
-        let (kind, detail) = ("script_error".into(), detail.into());
+        let (kind, detail) = (kind.into(), detail.into());
         self.events.push(GameEvent { frame, kind, detail });
     }
 
@@ -66,7 +71,7 @@ impl Report {
             out += &format!("
   frame {} : {}", a.frame, a.expr);
         }
-        for e in &self.events {
+        for e in self.events.iter().filter(|e| e.kind == "script_error") {
             out += &format!("
   frame {} : {} {}", e.frame, e.kind, e.detail);
         }

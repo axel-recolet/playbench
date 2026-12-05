@@ -3,8 +3,11 @@
 use bevy::prelude::*;
 use std::path::PathBuf;
 
+extern crate self as playbench;
+
 mod api;
 pub mod input;
+pub mod observe;
 pub mod report;
 mod script;
 pub mod time;
@@ -14,6 +17,7 @@ pub use script::run_script;
 
 pub mod prelude {
     pub use crate::input::VirtualInput;
+    pub use crate::observe::{Observable, ObserveAppExt, snapshot};
     pub use crate::report::Report;
     pub use crate::run_script;
     pub use crate::time::TimeMode;
