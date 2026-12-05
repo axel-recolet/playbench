@@ -10,7 +10,7 @@ pub fn plugin(app: &mut App) {
     app.add_systems(FixedUpdate, move_player);
 }
 
-fn move_player(
+pub fn move_player(
     actions: Res<Actions>,
     colliders: Query<(Entity, &Transform, &Collider), Without<Player>>,
     mut players: Query<(&mut Transform, &mut Velocity, &mut StandingOn), With<Player>>,

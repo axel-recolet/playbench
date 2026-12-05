@@ -32,7 +32,7 @@ fn setup(mut commands: Commands) {
     commands.spawn((Name::new("room1/start"), SpawnPoint, Transform::from_xyz(0.0, 16.0, 0.0)));
 }
 
-fn block(commands: &mut Commands, name: &str, at: Vec2, size: Vec2, one_way: bool) {
+pub fn block(commands: &mut Commands, name: &str, at: Vec2, size: Vec2, one_way: bool) {
     commands.spawn((
         Name::new(name.to_owned()),
         Collider { size, one_way },
@@ -54,6 +54,7 @@ pub fn spawn_player(world: &mut World, at: Vec2) {
         Name::new("player"),
         Player,
         StandingOn::default(),
+        Inventory::default(),
         Velocity::default(),
         Transform::from_translation(at.extend(1.0)),
         Sprite::from_color(Color::srgb(0.9, 0.3, 0.2), PLAYER_SIZE),

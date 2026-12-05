@@ -39,8 +39,23 @@ fn snapshot_apres_le_saut_decrit_la_salle() {
     let code = jump_scenario() + "\nsnapshot();";
     let r = run("01_jump.rhai", &code);
     let snap = &r.events.last().unwrap().detail;
-    let lines: Vec<&str> = snap.lines().collect();
-    assert_eq!(lines.len(), 3, "{snap}");
-    assert!(lines[0].starts_with("B pos=(200,100) Collider{size=(160,20) one_way=true}"), "{snap}");
-    assert!(lines[2].starts_with("player pos=(200,126) Player StandingOn(B) Velocity((0,0))"), "{snap}");
+    let line = |name: &str| snap.lines().find(|l| l.starts_with(name)).unwrap_or_default();
+    assert_eq!(line("B "), "B pos=(200,100) Collider{size=(160,20) one_way=true}", "{snap}");
+    assert!(line("player ").starts_with("player pos=(200,126) Player StandingOn(B) Inventory([]) Velocity((0,0))"), "{snap}");
+}
+
+#[test]
+fn le_scenario_02_passe() {
+    let code = std::fs::read_to_string("../../scenarios/02_key_door.rhai").unwrap();
+    let r = run("02_key_door.rhai", &code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn sans_la_cle_la_porte_reste_fermee_et_bloque() {
+    let code = r#"spawn_player("room2/key_side"); walk_to("door_north");
+        assert(door("north").locked(), "verrouillée");
+        assert(player().pos().x < 1440.0, "bloqué avant la porte");"#;
+    let r = run("sans_cle", code);
+    assert!(r.passed, "{}", r.summary());
 }
