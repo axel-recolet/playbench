@@ -254,3 +254,25 @@ fn assertion_echouee_sans_rendu_pas_de_capture_ni_erreur() {
     assert_eq!(r.assertions.len(), 2);
     assert!(r.events.iter().all(|e| e.kind != "screenshot" && e.kind != "script_error"));
 }
+
+#[test]
+fn hold_until_maintient_jusqu_a_la_condition_puis_relache() {
+    let r = run(r#"spawn_player("start");
+        let n = hold_until(["right"], || player().pos().x >= 10.0, 100);
+        assert(n == 5, "5 frames");
+        step(3);
+        assert(player().pos().x == 10.0, "relâché après");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 8);
+}
+
+#[test]
+fn hold_until_echoue_apres_max_et_relache() {
+    let r = run(r#"spawn_player("start"); hold_until(["right"], || false, 4);"#);
+    assert!(!r.passed);
+    assert_eq!(r.frames, 4);
+    let r = run(r#"spawn_player("start");
+        try { hold_until(["right"], || false, 4); } catch {}
+        step(2); assert(player().pos().x == 9.0, "relâché malgré l'erreur");"#);
+    assert!(r.passed, "{}", r.summary());
+}

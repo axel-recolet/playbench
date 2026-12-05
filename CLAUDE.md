@@ -54,9 +54,6 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 ## Feuille de route
 1. [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
    manuel (`actions/checkout` ne le gère pas)
-2. [ ] `hold_until(actions, cond, max)` : maintenir des actions jusqu'à une condition
-   (manque vu sur Orchard ; `wait_until` avance sans entrée, `walk_to` est propre au
-   plateformer)
-3. [ ] Contrat `world.rs` encore teinté plateformer (`StandingOn`, `Door`, `InRoom`) :
+2. [ ] Contrat `world.rs` encore teinté plateformer (`StandingOn`, `Door`, `InRoom`) :
    envisager de déplacer ces composants côté jeu
-4. [ ] Publier les crates : doc, exemples, `cargo publish`
+3. [ ] Publier les crates : doc, exemples, `cargo publish`

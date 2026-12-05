@@ -73,7 +73,7 @@ fn hold(s: &Shared, actions: &[String], n: i64) {
     set_held(s, |held| held.retain(|a| !actions.contains(a)));
 }
 
-fn set_held(s: &Shared, f: impl FnOnce(&mut Vec<String>)) {
+pub(crate) fn set_held(s: &Shared, f: impl FnOnce(&mut Vec<String>)) {
     let mut s = s.borrow_mut();
     f(&mut s.app.world_mut().resource_mut::<VirtualInput>().held);
 }
