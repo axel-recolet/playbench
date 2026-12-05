@@ -16,6 +16,14 @@ pub struct Aabb {
     pub size: Vec2,
 }
 
+impl Aabb {
+    /// Vrai si les boîtes se chevauchent ou sont à moins de `margin` l'une de l'autre.
+    pub fn touches(&self, other: &Aabb, margin: f32) -> bool {
+        let gap = (self.center - other.center).abs() - (self.size + other.size) / 2.0;
+        gap.x <= margin && gap.y <= margin
+    }
+}
+
 /// Obstacle : une boîte, éventuellement traversable par le dessous.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Solid {
@@ -92,6 +100,13 @@ mod tests {
 
     fn boxed(x: f32, y: f32, w: f32, h: f32) -> Aabb {
         Aabb { center: Vec2::new(x, y), size: Vec2::new(w, h) }
+    }
+
+    #[test]
+    fn deux_boites_accolees_se_touchent() {
+        let a = boxed(0.0, 0.0, 10.0, 10.0);
+        assert!(a.touches(&boxed(10.0, 0.0, 10.0, 10.0), 1.0));
+        assert!(!a.touches(&boxed(12.0, 0.0, 10.0, 10.0), 1.0));
     }
 
     #[test]
