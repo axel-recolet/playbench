@@ -28,7 +28,11 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("spawn_player", move |at: &str| spawn_player(&s, at));
     let s = session.clone();
     engine.register_fn("assert", move |ok: bool, msg: &str| {
-        s.borrow_mut().report.record(msg, ok);
+        let mut s = s.borrow_mut();
+        s.report.record(msg, ok);
+        if !ok {
+            crate::api_screenshot::on_failed_assert(&mut s);
+        }
     });
     let s = session.clone();
     engine.register_fn("snapshot", move || take_snapshot(&s));

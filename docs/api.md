@@ -67,6 +67,8 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 - `screenshot(path)` : écrit une image PNG 1280×720 de la scène dans `path`. Nécessite le
   rendu (`--window`) ; sinon erreur. Le jeu est en pause pendant la capture : aucune
   frame n'est comptée. Ajoute l'événement `screenshot` (chemin) au rapport.
+- Capture automatique : avec le rendu, la première assertion échouée écrit
+  `fail_f<frame>.png` à côté du rapport (événement `screenshot`). Sans rendu, rien.
 
 ## Événements du jeu
 Le jeu signale ses événements ; chacun est ajouté au rapport avec sa frame.
