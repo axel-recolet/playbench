@@ -26,3 +26,82 @@ pub struct GameEvent {
     pub kind: String,
     pub detail: String,
 }
+
+impl Report {
+    /// Enregistre une assertion ; le rapport échoue dès qu'une assertion échoue.
+    pub fn record(&mut self, expr: &str, ok: bool) {
+        self.passed &= ok;
+        let frame = self.frames;
+        self.assertions.push(Assertion { frame, expr: expr.into(), ok, detail: None });
+    }
+
+    /// Enregistre une erreur fatale du script (ex. erreur Rhai).
+    pub fn fail(&mut self, detail: &str) {
+        self.passed = false;
+        let frame = self.frames;
+        let (kind, detail) = ("script_error".into(), detail.into());
+        self.events.push(GameEvent { frame, kind, detail });
+    }
+
+    /// Résumé court pour stdout (quelques lignes, lisible par un agent).
+    pub fn summary(&self) -> String {
+        let status = if self.passed { "PASS" } else { "FAIL" };
+        let ok = self.assertions.iter().filter(|a| a.ok).count();
+        let mut out = format!(
+            "{status} {} ({} frames, {ok}/{} assertions)",
+            self.scenario,
+            self.frames,
+            self.assertions.len()
+        );
+        for a in self.assertions.iter().filter(|a| !a.ok) {
+            out += &format!("
+  frame {} : {}", a.frame, a.expr);
+        }
+        for e in &self.events {
+            out += &format!("
+  frame {} : {} {}", e.frame, e.kind, e.detail);
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn report() -> Report {
+        Report { scenario: "s.rhai".into(), passed: true, frames: 90, ..default() }
+    }
+
+    #[test]
+    fn une_assertion_ratee_fait_echouer_le_rapport() {
+        let mut r = report();
+        r.record("a", true);
+        r.record("b", false);
+        assert!(!r.passed);
+        assert_eq!(r.assertions[1].frame, 90);
+    }
+
+    #[test]
+    fn une_erreur_de_script_fait_echouer_et_laisse_un_evenement() {
+        let mut r = report();
+        r.fail("boom");
+        assert!(!r.passed);
+        assert_eq!(r.events[0].kind, "script_error");
+    }
+
+    #[test]
+    fn le_resume_liste_les_echecs_seulement() {
+        let mut r = report();
+        r.record("ok", true);
+        r.record("rate", false);
+        assert_eq!(r.summary(), "FAIL s.rhai (90 frames, 1/2 assertions)\n  frame 90 : rate");
+    }
+
+    #[test]
+    fn le_resume_d_un_succes_tient_en_une_ligne() {
+        let mut r = report();
+        r.record("ok", true);
+        assert_eq!(r.summary(), "PASS s.rhai (90 frames, 1/1 assertions)");
+    }
+}
