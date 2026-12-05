@@ -65,3 +65,13 @@ fn snapshot_rhai_renvoie_le_texte_et_l_ajoute_au_rapport() {
     assert_eq!(r.events[0].kind, "snapshot");
     assert!(!r.summary().contains("snapshot"), "le résumé reste court");
 }
+
+#[test]
+fn inventaire_et_porte_apparaissent_dans_le_snapshot() {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped()));
+    let inv = Inventory(vec!["a".into(), "b".into()]);
+    app.world_mut().spawn((Name::new("bag"), inv, Door { locked: true }, Transform::default()));
+    let snap = snapshot(app.world_mut());
+    assert_eq!(snap, "bag pos=(0,0) Inventory([a,b]) Door{locked=true}", "{snap}");
+}

@@ -15,11 +15,21 @@ le jeu plante avant d'écrire le rapport).
 - `press(action, frames)` : maintient une action pendant N frames, **en avançant
   le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`.
 
+## Déplacement
+- `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,
+  sans sauter) vers l'entité nommée. S'arrête dès que le joueur atteint ou dépasse
+  son abscisse, est bloqué (n'a pas bougé pendant une frame, ex. contre un mur ou
+  une porte verrouillée), ou que la cible disparaît (ex. clé ramassée).
+  Erreur si l'entité n'existe pas au départ, ou si elle n'est pas atteinte en 600 frames.
+
 ## Monde
 - `spawn_player(spawn_point)` : fait apparaître le joueur au point nommé
   (ex. `"room1/start"`). Erreur si le point n'existe pas.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` → `.on_platform(name)` : vrai si le joueur se tient sur la plateforme nommée.
+- `player()` → `.has(item)` : vrai si l'inventaire du joueur contient l'objet (ex. `"key_red"`).
+- `door(name)` → `.locked()` : vrai si la porte `door_<name>` est verrouillée
+  (ex. `door("north")` → entité `door_north`). Erreur si la porte n'existe pas.
 
 ## État sémantique
 - `snapshot()` : texte compact, une ligne par entité nommée portant un composant
@@ -30,7 +40,8 @@ le jeu plante avant d'écrire le rapport).
   ground pos=(0,-10) Collider{size=(2000,20) one_way=false}
   player pos=(200,126) Player StandingOn(B) Velocity((0,0))
   ```
-  Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom.
+  Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
+  une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
 
 ## Vérifications
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
@@ -42,5 +53,4 @@ le jeu plante avant d'écrire le rapport).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté
-`walk_to`, `player().hp()`, `.has(item)`, `.room()`, `door(name)`, `entity(name)`,
-action `"interact"`.
+`player().hp()`, `.room()`, `entity(name)`, action `"interact"`.

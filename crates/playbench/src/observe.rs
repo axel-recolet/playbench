@@ -50,6 +50,14 @@ impl<T: ObserveValue> ObserveValue for Option<T> {
     }
 }
 
+/// Une liste s'affiche `[a,b]`.
+impl<T: ObserveValue> ObserveValue for Vec<T> {
+    fn value(&self, world: &World) -> String {
+        let items: Vec<String> = self.iter().map(|v| v.value(world)).collect();
+        format!("[{}]", items.join(","))
+    }
+}
+
 macro_rules! display_value {
     ($($t:ty),*) => {$(
         impl ObserveValue for $t {

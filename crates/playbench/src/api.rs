@@ -7,11 +7,11 @@ use crate::world::{Player, PlayerSpawner, SpawnPoint, StandingOn, find_named};
 use bevy::prelude::*;
 use rhai::{Dynamic, Engine, EvalAltResult, Map};
 
-type RhaiResult<T> = Result<T, Box<EvalAltResult>>;
+pub(crate) type RhaiResult<T> = Result<T, Box<EvalAltResult>>;
 
 /// Poignée Rhai vers le joueur.
 #[derive(Clone)]
-struct PlayerHandle(Shared);
+pub(crate) struct PlayerHandle(pub(crate) Shared);
 
 pub(crate) fn engine(session: &Shared) -> Engine {
     let mut engine = Engine::new();
@@ -32,6 +32,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("player", move || PlayerHandle(s.clone()));
     engine.register_fn("pos", |p: &mut PlayerHandle| pos(&p.0));
     engine.register_fn("on_platform", |p: &mut PlayerHandle, name: &str| on_platform(&p.0, name));
+    crate::api_room::register(&mut engine, session);
     engine
 }
 
@@ -43,7 +44,7 @@ fn step(s: &Shared, n: i64) {
     }
 }
 
-fn press(s: &Shared, action: &str, n: i64) {
+pub(crate) fn press(s: &Shared, action: &str, n: i64) {
     set_held(s, |held| held.push(action.into()));
     step(s, n);
     set_held(s, |held| held.retain(|a| a != action));
@@ -66,7 +67,7 @@ fn spawn_player(s: &Shared, at: &str) -> RhaiResult<()> {
     Ok(())
 }
 
-fn player_entity(world: &mut World) -> RhaiResult<Entity> {
+pub(crate) fn player_entity(world: &mut World) -> RhaiResult<Entity> {
     let mut q = world.query_filtered::<Entity, With<Player>>();
     Ok(q.iter(world).next().ok_or("aucun joueur : appeler spawn_player d'abord")?)
 }

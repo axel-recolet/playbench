@@ -12,6 +12,16 @@ pub struct Player;
 #[derive(Component, Default, Debug, Observable)]
 pub struct StandingOn(pub Option<Entity>);
 
+/// Objets portés par le joueur, désignés par nom (ex. `"key_red"`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct Inventory(pub Vec<String>);
+
+/// Porte, nommée `door_<nom>` (ex. `"door_north"` pour `door("north")`).
+#[derive(Component, Debug, Observable)]
+pub struct Door {
+    pub locked: bool,
+}
+
 /// Point d'apparition, désigné par son `Name` (ex. `"room1/start"`).
 #[derive(Component, Default, Debug)]
 pub struct SpawnPoint;

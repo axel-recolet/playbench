@@ -1,5 +1,6 @@
 //! Teste l'API Rhai sur un faux jeu minimal : le joueur avance d'1 unité
-//! par frame sur "right" et se tient sur "B" à partir de x = 10.
+//! par frame sur "right" (recule sur "left"), se tient sur "B" à partir de x = 10
+//! et bute sur un mur en x = 1000. "runner" s'éloigne d'1 unité par frame.
 
 use bevy::prelude::*;
 use playbench::prelude::*;
@@ -10,14 +11,20 @@ fn fake_app() -> App {
     app.insert_resource(PlayerSpawner(spawn));
     app.add_systems(Startup, |mut c: Commands| {
         c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
+        c.spawn((Name::new("near_wall"), SpawnPoint, Transform::from_xyz(990.0, 0.0, 0.0)));
         c.spawn(Name::new("B"));
+        for (name, x) in [("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
+            c.spawn((Name::new(name), Transform::from_xyz(x, 0.0, 0.0)));
+        }
+        c.spawn((Name::new("door_n"), Door { locked: true }, Transform::default()));
     });
-    app.add_systems(FixedUpdate, walk);
+    app.add_systems(FixedUpdate, (walk, run_away));
     app
 }
 
 fn spawn(world: &mut World, at: Vec2) {
-    world.spawn((Player, StandingOn(None), Transform::from_translation(at.extend(0.0))));
+    let inv = Inventory(vec!["gem".into()]);
+    world.spawn((Player, StandingOn(None), inv, Transform::from_translation(at.extend(0.0))));
 }
 
 fn walk(
@@ -26,11 +33,22 @@ fn walk(
     names: Query<(Entity, &Name)>,
 ) {
     for (mut t, mut on) in &mut q {
-        if input.is_held("right") {
+        if input.is_held("right") && t.translation.x < 1000.0 {
             t.translation.x += 1.0;
+        }
+        if input.is_held("left") {
+            t.translation.x -= 1.0;
         }
         if t.translation.x >= 10.0 {
             on.0 = names.iter().find(|(_, n)| n.as_str() == "B").map(|(e, _)| e);
+        }
+    }
+}
+
+fn run_away(mut q: Query<(&Name, &mut Transform)>) {
+    for (name, mut t) in &mut q {
+        if name.as_str() == "runner" {
+            t.translation.x += 1.0;
         }
     }
 }
@@ -73,4 +91,50 @@ fn une_erreur_rhai_est_rapportee() {
     let r = run(r#"spawn_player("nulle_part");"#);
     assert!(!r.passed);
     assert_eq!(r.events[0].kind, "script_error");
+}
+
+#[test]
+fn walk_to_s_arrete_sur_la_cible() {
+    let r = run(r#"spawn_player("start"); walk_to("K"); assert(player().pos().x == 12.0, "x");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 7);
+}
+
+#[test]
+fn walk_to_marche_vers_la_gauche() {
+    let r = run(r#"spawn_player("start"); walk_to("L"); assert(player().pos().x == 2.0, "x");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn walk_to_s_arrete_contre_un_obstacle() {
+    let r = run(r#"spawn_player("near_wall"); walk_to("far"); assert(player().pos().x == 1000.0, "x");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn walk_to_echoue_si_la_cible_reste_hors_d_atteinte() {
+    let r = run(r#"spawn_player("start"); walk_to("runner");"#);
+    assert!(!r.passed);
+    assert!(r.events[0].detail.contains("runner"), "{}", r.events[0].detail);
+}
+
+#[test]
+fn walk_to_vers_une_cible_inconnue_est_une_erreur() {
+    let r = run(r#"spawn_player("start"); walk_to("nulle_part");"#);
+    assert_eq!(r.events[0].kind, "script_error");
+}
+
+#[test]
+fn has_lit_l_inventaire_du_joueur() {
+    let r = run(r#"spawn_player("start");
+        assert(player().has("gem"), "gem"); assert(!player().has("key"), "pas de clé");"#);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn door_lit_l_etat_de_la_porte() {
+    let r = run(r#"assert(door("n").locked(), "verrouillée");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert!(!run(r#"door("absente").locked();"#).passed);
 }
