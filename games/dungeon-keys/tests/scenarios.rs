@@ -90,3 +90,20 @@ fn sans_sauter_le_contact_coute_un_pv_puis_un_autre_au_retour() {
     let r = run("sans_saut", code);
     assert!(r.passed, "{}", r.summary());
 }
+
+#[test]
+fn le_scenario_05_passe() {
+    let code = std::fs::read_to_string("../../scenarios/05_traps.rhai").unwrap();
+    let r = run("05_traps.rhai", &code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn a_zero_pv_le_joueur_meurt_et_reapparait() {
+    let code = r#"spawn_player("room4/start"); wait_until(|| last_event("death") != (), 600);
+        assert(last_event("death") == "hp", "mort par PV");
+        assert(last_event("respawn") == "room4/start", "réapparu");
+        assert(player().hp() == 3, "PV restaurés");"#;
+    let r = run("pv_a_zero", code);
+    assert!(r.passed, "{}", r.summary());
+}

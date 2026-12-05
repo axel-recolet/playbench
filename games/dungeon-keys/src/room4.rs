@@ -58,7 +58,7 @@ fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>) {
 type Vulnerable<'w, 's> =
     Query<'w, 's, (Entity, &'static Transform, &'static mut Health), (With<Player>, Without<Invulnerable>)>;
 
-fn hurt_player(
+pub fn hurt_player(
     mut commands: Commands,
     enemies: Query<&Transform, (With<Patrol>, Without<Player>)>,
     mut players: Vulnerable,

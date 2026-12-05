@@ -1,5 +1,6 @@
 //! Salle 1 : un sol, une plateforme one-way "B", un point d'apparition.
 
+use crate::life::RespawnAt;
 use crate::physics::{Aabb, Solid};
 use bevy::prelude::*;
 use playbench::prelude::*;
@@ -50,7 +51,9 @@ fn spawn_for_human(world: &mut World) {
 
 /// Fait apparaître le joueur (appelé par Playbench ou au démarrage du jeu).
 pub fn spawn_player(world: &mut World, at: Vec2) {
+    let respawn = RespawnAt { name: spawn_name(world, at), pos: at };
     world.spawn((
+        respawn,
         Name::new("player"),
         Player,
         StandingOn::default(),
@@ -60,6 +63,13 @@ pub fn spawn_player(world: &mut World, at: Vec2) {
         Transform::from_translation(at.extend(1.0)),
         Sprite::from_color(Color::srgb(0.9, 0.3, 0.2), PLAYER_SIZE),
     ));
+}
+
+/// Nom du point d'apparition situé en `at` (`"spawn"` s'il n'y en a pas).
+fn spawn_name(world: &mut World, at: Vec2) -> String {
+    let mut q = world.query_filtered::<(&Name, &Transform), With<SpawnPoint>>();
+    let found = q.iter(world).find(|(_, t)| t.translation.truncate() == at);
+    found.map_or("spawn".into(), |(n, _)| n.as_str().into())
 }
 
 /// Collider d'une entité sous forme de `Solid`.
