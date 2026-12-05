@@ -5,7 +5,7 @@ use crate::observe::snapshot;
 use crate::script::Shared;
 use crate::world::{GameEvent, Player, PlayerSpawner, SpawnPoint, StandingOn, find_named};
 use bevy::prelude::*;
-use rhai::{Dynamic, Engine, EvalAltResult, Map};
+use rhai::{Array, Dynamic, Engine, EvalAltResult, Map};
 
 pub(crate) type RhaiResult<T> = Result<T, Box<EvalAltResult>>;
 
@@ -19,6 +19,11 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     engine.register_fn("step", move |n: i64| step(&s, n));
     let s = session.clone();
     engine.register_fn("press", move |action: &str, n: i64| press(&s, action, n));
+    let s = session.clone();
+    engine.register_fn("hold", move |actions: Array, n: i64| {
+        let actions: Vec<String> = actions.into_iter().map(|a| a.to_string()).collect();
+        hold(&s, &actions, n);
+    });
     let s = session.clone();
     engine.register_fn("spawn_player", move |at: &str| spawn_player(&s, at));
     let s = session.clone();
@@ -53,9 +58,14 @@ pub(crate) fn step(s: &Shared, n: i64) {
 }
 
 pub(crate) fn press(s: &Shared, action: &str, n: i64) {
-    set_held(s, |held| held.push(action.into()));
+    hold(s, &[action.to_owned()], n);
+}
+
+/// Maintient plusieurs actions pendant `n` frames, puis les relâche.
+fn hold(s: &Shared, actions: &[String], n: i64) {
+    set_held(s, |held| held.extend(actions.iter().cloned()));
     step(s, n);
-    set_held(s, |held| held.retain(|a| a != action));
+    set_held(s, |held| held.retain(|a| !actions.contains(a)));
 }
 
 fn set_held(s: &Shared, f: impl FnOnce(&mut Vec<String>)) {

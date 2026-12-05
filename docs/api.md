@@ -18,6 +18,8 @@ le jeu plante avant d'écrire le rapport).
 ## Entrées
 - `press(action, frames)` : maintient une action pendant N frames, **en avançant
   le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`, `"interact"` (actionner un levier au contact).
+- `hold(actions, frames)` : comme `press`, mais maintient plusieurs actions à la fois
+  (ex. `hold(["right", "jump"], 3)`).
 
 ## Déplacement
 - `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,

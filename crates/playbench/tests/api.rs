@@ -230,3 +230,11 @@ fn ui_text_lit_un_texte_nomme() {
     assert!(r.passed, "{}", r.summary());
     assert!(!run(r#"ui_text("absent");"#).passed);
 }
+
+#[test]
+fn hold_maintient_plusieurs_actions_a_la_fois() {
+    let r = run(r#"spawn_player("start"); hold(["right", "left"], 3); hold(["right"], 2);
+        assert(player().pos().x == 7.0, "x");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 5);
+}
