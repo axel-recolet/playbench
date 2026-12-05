@@ -47,8 +47,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
 
 ## Feuille de route
-1. [ ] Captures clés dans le rapport (sur assertion échouée ou appel explicite)
-2. [ ] Rapports plus compacts : agréger les événements répétés, plafonner la taille
-3. [ ] Exécuter `scenarios/` en CI comme tests de non-régression
-4. [ ] Brancher Playbench sur un second jeu pour valider l'API hors de Dungeon Keys
-5. [ ] Publier les crates : doc, exemples, `cargo publish`
+1. [ ] Rapports plus compacts : agréger les événements répétés, plafonner la taille
+2. [ ] Exécuter `scenarios/` en CI comme tests de non-régression
+3. [ ] Brancher Playbench sur un second jeu pour valider l'API hors de Dungeon Keys
+4. [ ] Publier les crates : doc, exemples, `cargo publish`

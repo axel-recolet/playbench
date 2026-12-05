@@ -4,7 +4,8 @@
 //! est en pause pendant la capture : les frames de lecture GPU n'avancent pas le jeu.
 
 use crate::api::RhaiResult;
-use crate::script::Shared;
+use crate::report::report_path;
+use crate::script::{Session, Shared};
 use bevy::prelude::*;
 use bevy::camera::{ImageRenderTarget, RenderTarget};
 use bevy::image::Image;
@@ -25,9 +26,43 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
 
 fn screenshot(s: &Shared, path: &str) -> RhaiResult<()> {
     let mut s = s.borrow_mut();
-    if !s.app.is_plugin_added::<bevy::render::RenderPlugin>() {
+    if !has_render(&s) {
         return Err("screenshot : rendu absent, relancer le jeu avec --window".into());
     }
+    capture(&mut s, path).map_err(Into::into)
+}
+
+/// Vrai si le jeu a le rendu (lancé avec `--window`).
+fn has_render(s: &Session) -> bool {
+    s.app.is_plugin_added::<bevy::render::RenderPlugin>()
+}
+
+/// Chemin de la capture prise à la première assertion échouée : à côté du rapport.
+pub(crate) fn failure_shot_path(report: &str, frame: u64) -> String {
+    let file = format!("fail_f{frame}.png");
+    match Path::new(report).parent().filter(|d| !d.as_os_str().is_empty()) {
+        Some(dir) => format!("{}/{file}", dir.display()),
+        None => file,
+    }
+}
+
+/// À la première assertion échouée, capture l'écran si le rendu est disponible
+/// (sinon rien : l'assertion n'est pas fatale et le rapport reste court).
+pub(crate) fn on_failed_assert(s: &mut Session) {
+    let first = s.report.assertions.iter().filter(|a| !a.ok).count() == 1;
+    if first && has_render(s) {
+        let path = failure_shot_path(&report_path(std::env::var("PLAYBENCH_REPORT").ok()), s.report.frames);
+        if let Some(dir) = Path::new(&path).parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Err(e) = capture(s, &path) {
+            s.report.event("screenshot_error", &e);
+        }
+    }
+}
+
+/// Capture la scène dans `path` (jeu en pause pendant la lecture GPU).
+fn capture(s: &mut Session, path: &str) -> Result<(), String> {
     let _ = std::fs::remove_file(path);
     let world = s.app.world_mut();
     world.resource_mut::<Time<Virtual>>().pause();
@@ -48,7 +83,7 @@ fn screenshot(s: &Shared, path: &str) -> RhaiResult<()> {
     }
     world.resource_mut::<Time<Virtual>>().unpause();
     s.report.event("screenshot", path);
-    if captured { Ok(()) } else { Err(format!("screenshot : image non reçue ({path})").into()) }
+    if captured { Ok(()) } else { Err(format!("screenshot : image non reçue ({path})")) }
 }
 
 /// Taille de l'image : 1280×720 (pas de fenêtre réelle en mode scénario).
@@ -64,4 +99,15 @@ fn offscreen_image(world: &mut World) -> Handle<Image> {
 fn retarget_cameras(world: &mut World, target: RenderTarget) -> Vec<(Entity, RenderTarget)> {
     let mut q = world.query_filtered::<(Entity, &mut RenderTarget), With<Camera>>();
     q.iter_mut(world).map(|(e, mut t)| (e, std::mem::replace(&mut *t, target.clone()))).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn capture_d_echec_a_cote_du_rapport() {
+        assert_eq!(failure_shot_path("target/pb/report.json", 42), "target/pb/fail_f42.png");
+        assert_eq!(failure_shot_path("report.json", 0), "fail_f0.png");
+    }
 }

@@ -247,3 +247,10 @@ fn screenshot_sans_rendu_explique_qu_il_faut_window() {
     assert!(err.detail.contains("--window"), "{}", err.detail);
     assert_eq!(r.frames, 2);
 }
+
+#[test]
+fn assertion_echouee_sans_rendu_pas_de_capture_ni_erreur() {
+    let r = run(r#"assert(false, "a"); assert(false, "b");"#);
+    assert_eq!(r.assertions.len(), 2);
+    assert!(r.events.iter().all(|e| e.kind != "screenshot" && e.kind != "script_error"));
+}
