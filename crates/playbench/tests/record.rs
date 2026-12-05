@@ -1,0 +1,90 @@
+//! Replay : génération d'un script Rhai à partir d'une session enregistrée.
+
+use bevy::prelude::*;
+use playbench::prelude::*;
+use playbench::record::{FinalState, Recording, to_script};
+
+fn ticks(spec: &[(&[&str], usize)]) -> Vec<Vec<String>> {
+    spec.iter()
+        .flat_map(|(held, n)| std::iter::repeat_n(held.iter().map(|a| a.to_string()).collect(), *n))
+        .collect()
+}
+
+#[test]
+fn les_ticks_identiques_sont_compresses() {
+    let rec = Recording {
+        spawn: "room1/start".into(),
+        ticks: ticks(&[(&[], 10), (&["right"], 60), (&["jump", "right"], 1), (&["right", "jump"], 2)]),
+    };
+    let end = FinalState { pos: Vec2::new(200.0, 126.004), hp: None, room: None };
+    let script = to_script(&rec, &end);
+    let body: Vec<&str> = script.lines().filter(|l| !l.starts_with("//")).collect();
+    assert_eq!(
+        body,
+        [
+            r#"spawn_player("room1/start");"#,
+            "step(10);",
+            r#"press("right", 60);"#,
+            r#"hold(["jump", "right"], 3);"#,
+            r#"assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");"#,
+            r#"assert(player().pos().y > 125.99 && player().pos().y < 126.01, "y final = 126");"#,
+        ]
+    );
+}
+
+#[test]
+fn pv_et_salle_finaux_deviennent_des_assertions() {
+    let rec = Recording { spawn: "s".into(), ticks: vec![] };
+    let end = FinalState { pos: Vec2::ZERO, hp: Some(2), room: Some("room4".into()) };
+    let script = to_script(&rec, &end);
+    assert!(script.contains(r#"assert(player().hp() == 2, "PV finaux = 2");"#), "{script}");
+    assert!(script.contains(r#"assert(player().room() == "room4", "salle finale = room4");"#), "{script}");
+}
+
+/// Faux jeu : le joueur apparaît sur "start" et avance d'1 unité par tick sur "right".
+fn fake_app(plugin: playbench::PlaybenchPlugin) -> App {
+    let mut app = App::new();
+    app.add_plugins((MinimalPlugins, plugin));
+    app.insert_resource(PlayerSpawner(|w, at| {
+        w.spawn((Player, Transform::from_translation(at.extend(0.0))));
+    }));
+    app.add_systems(Startup, |mut c: Commands| {
+        c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
+    });
+    app.add_systems(PostStartup, |w: &mut World| {
+        if *w.resource::<TimeMode>() != TimeMode::Stepped {
+            w.resource::<PlayerSpawner>().0(w, Vec2::new(5.0, 0.0));
+        }
+    });
+    app.add_systems(FixedUpdate, |i: Res<VirtualInput>, mut q: Query<&mut Transform, With<Player>>| {
+        for mut t in &mut q {
+            t.translation.x += f32::from(u8::from(i.is_held("right")));
+        }
+    });
+    app
+}
+
+fn update_holding(app: &mut App, held: &[&str], n: usize) {
+    for _ in 0..n {
+        app.world_mut().resource_mut::<VirtualInput>().held = held.iter().map(|a| a.to_string()).collect();
+        app.update();
+    }
+}
+
+#[test]
+fn une_session_enregistree_se_rejoue_a_l_identique() {
+    let path = std::env::temp_dir().join("playbench_record_test.rhai");
+    let mut app = fake_app(playbench::PlaybenchPlugin { record: Some(path.clone()), ..default() });
+    app.finish();
+    app.cleanup();
+    app.update(); // démarrage : apparition du joueur, aucun tick fixe.
+    update_holding(&mut app, &["right"], 3);
+    update_holding(&mut app, &[], 1);
+    app.world_mut().write_message(AppExit::Success);
+    update_holding(&mut app, &[], 1);
+    let script = std::fs::read_to_string(&path).expect("script écrit à la sortie");
+    assert!(script.contains("spawn_player(\"start\");\npress(\"right\", 3);\nstep(2);"), "{script}");
+    let replay = run_script(fake_app(playbench::PlaybenchPlugin::stepped()), "replay", &script);
+    assert!(replay.passed, "{}\n{script}", replay.summary());
+    assert_eq!(replay.assertions.len(), 2);
+}

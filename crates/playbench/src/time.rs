@@ -16,10 +16,21 @@ pub enum TimeMode {
     RealTime,
     /// Pas-à-pas : le jeu n'avance que sur demande du scénario.
     Stepped,
+    /// Enregistrement : un humain joue au clavier, un tick fixe par frame ; le jeu
+    /// recopie ses actions dans `VirtualInput`, que Playbench enregistre.
+    Recording,
 }
 
-pub(crate) fn enable_stepped(app: &mut App) {
-    app.insert_resource(TimeMode::Stepped)
+impl TimeMode {
+    /// Vrai si le jeu doit lire le clavier (partie humaine, enregistrée ou non).
+    pub fn reads_keyboard(self) -> bool {
+        self != TimeMode::Stepped
+    }
+}
+
+/// Un tick fixe par `App::update`, dans le mode donné.
+pub(crate) fn enable_stepped(app: &mut App, mode: TimeMode) {
+    app.insert_resource(mode)
         .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
         .insert_resource(Time::<Fixed>::from_duration(FRAME));
 }

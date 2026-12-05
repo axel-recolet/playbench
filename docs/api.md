@@ -71,6 +71,20 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 ## Vérifications
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
 
+## Replay
+`cargo run -p dungeon-keys -- --record scenarios/rec.rhai` ouvre le jeu : on joue au
+clavier (un tick fixe par frame), et à la fermeture de la fenêtre le script de replay
+est écrit. Il contient `spawn_player(point)`, les entrées compressées (`step` si rien
+n'est tenu, `press` pour une action, `hold` pour plusieurs) puis des assertions sur
+l'état final : position du joueur à 0,01 près, PV et salle. Exemple :
+```
+spawn_player("room1/start");
+step(12);
+press("right", 58);
+hold(["jump", "right"], 2);
+assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");
+```
+
 ## Rapport
 - JSON dans `target/playbench/report.json` (ou `$PLAYBENCH_REPORT`) : `scenario`, `passed`, `frames`,
   `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`frame`, `kind`, `detail` :

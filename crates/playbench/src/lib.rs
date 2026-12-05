@@ -12,7 +12,9 @@ mod api_room;
 mod api_time;
 pub mod input;
 pub mod observe;
+pub mod record;
 pub mod report;
+mod recorder;
 mod script;
 pub mod time;
 pub mod world;
@@ -36,12 +38,14 @@ pub struct PlaybenchPlugin {
     pub scenario: Option<PathBuf>,
     /// Temps pas-à-pas même sans scénario (tests).
     pub stepped: bool,
+    /// Enregistre la partie humaine et écrit le script de replay ici à la sortie.
+    pub record: Option<PathBuf>,
 }
 
 impl PlaybenchPlugin {
     /// Temps pas-à-pas, sans runner de scénario : pour les tests.
     pub fn stepped() -> Self {
-        Self { scenario: None, stepped: true }
+        Self { stepped: true, ..default() }
     }
 }
 
@@ -55,8 +59,11 @@ impl Plugin for PlaybenchPlugin {
         observe::ObserveAppExt::observe::<world::Cell>(app);
         observe::ObserveAppExt::observe::<world::Health>(app);
         observe::ObserveAppExt::observe::<world::InRoom>(app);
-        if self.stepped || self.scenario.is_some() {
-            time::enable_stepped(app);
+        if let Some(path) = self.record.clone() {
+            time::enable_stepped(app, time::TimeMode::Recording);
+            recorder::plugin(app, path);
+        } else if self.stepped || self.scenario.is_some() {
+            time::enable_stepped(app, time::TimeMode::Stepped);
         } else {
             app.init_resource::<time::TimeMode>();
         }
