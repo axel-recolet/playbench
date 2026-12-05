@@ -41,6 +41,7 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     crate::api_entity::register(&mut engine, session);
     crate::api_time::register(&mut engine, session);
     crate::api_events::register(&mut engine, session);
+    crate::api_screenshot::register(&mut engine, session);
     engine
 }
 

@@ -9,6 +9,7 @@ mod api;
 mod api_entity;
 mod api_events;
 mod api_room;
+mod api_screenshot;
 mod api_time;
 pub mod input;
 pub mod observe;
