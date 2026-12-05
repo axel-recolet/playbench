@@ -132,3 +132,21 @@ fn interact_loin_du_levier_ne_fait_rien() {
     let r = run("interact_loin", code);
     assert!(r.passed, "{}", r.summary());
 }
+
+/// Chaque fichier de `scenarios/` est un test de non-régression : un nouveau
+/// scénario est couvert sans rien ajouter ici.
+#[test]
+fn tous_les_scenarios_passent() {
+    let mut files: Vec<_> = std::fs::read_dir("../../scenarios").unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "rhai"))
+        .collect();
+    files.sort();
+    assert!(files.len() >= 7, "scénarios introuvables : {files:?}");
+    let failed: Vec<String> = files.iter()
+        .map(|p| run(&p.display().to_string(), &std::fs::read_to_string(p).unwrap()))
+        .filter(|r| !r.passed)
+        .map(|r| r.summary())
+        .collect();
+    assert!(failed.is_empty(), "{}", failed.join("\n"));
+}
