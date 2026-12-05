@@ -59,3 +59,18 @@ fn sans_la_cle_la_porte_reste_fermee_et_bloque() {
     let r = run("sans_cle", code);
     assert!(r.passed, "{}", r.summary());
 }
+
+#[test]
+fn le_scenario_03_passe() {
+    let code = std::fs::read_to_string("../../scenarios/03_crates.rhai").unwrap();
+    let r = run("03_crates.rhai", &code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
+fn une_poussee_trop_breve_ne_deplace_pas_la_caisse() {
+    let code = r#"spawn_player("room3/start"); walk_to("crate_a"); press("right", 3);
+        assert(entity("crate_a").cell().x == 6, "pas bougé");"#;
+    let r = run("poussee_breve", code);
+    assert!(r.passed, "{}", r.summary());
+}
