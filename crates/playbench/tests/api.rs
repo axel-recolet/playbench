@@ -1,6 +1,6 @@
 //! Teste l'API Rhai sur un faux jeu minimal : le joueur avance d'1 unité
 //! par frame sur "right" (recule sur "left"), se tient sur "B" à partir de x = 10
-//! et bute sur un mur en x = 1000. "runner" s'éloigne d'1 unité par frame.
+//! bute sur un mur en x = 1000 et retourne en x = 5 s'il descend à x = -20. "runner" s'éloigne d'1 unité par frame.
 
 use bevy::prelude::*;
 use playbench::prelude::*;
@@ -13,7 +13,7 @@ fn fake_app() -> App {
         c.spawn((Name::new("start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
         c.spawn((Name::new("near_wall"), SpawnPoint, Transform::from_xyz(990.0, 0.0, 0.0)));
         c.spawn(Name::new("B"));
-        for (name, x) in [("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
+        for (name, x) in [("deep", -30.0), ("K", 12.0), ("L", 2.0), ("far", 2000.0), ("runner", 30.0)] {
             c.spawn((Name::new(name), Transform::from_xyz(x, 0.0, 0.0)));
         }
         c.spawn((Name::new("box"), Cell { x: 3, y: 0 }, Transform::from_xyz(40.0, 0.0, 0.0)));
@@ -39,6 +39,9 @@ fn walk(
         }
         if input.is_held("left") {
             t.translation.x -= 1.0;
+        }
+        if t.translation.x <= -20.0 {
+            t.translation.x = 5.0; // trou : renvoie au départ
         }
         if t.translation.x >= 10.0 {
             on.0 = names.iter().find(|(_, n)| n.as_str() == "B").map(|(e, _)| e);
@@ -204,4 +207,11 @@ fn events_et_last_event_lisent_le_journal() {
 fn un_echec_affiche_les_derniers_evenements_du_jeu() {
     let r = run(r#"spawn_player("start"); press("right", 3); assert(false, "raté");"#);
     assert!(r.summary().contains("reached x=7"), "{}", r.summary());
+}
+
+#[test]
+fn walk_to_s_arrete_si_le_joueur_est_renvoye_en_arriere() {
+    let r = run(r#"spawn_player("start"); walk_to("deep"); assert(player().pos().x == 5.0, "x");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert_eq!(r.frames, 25);
 }

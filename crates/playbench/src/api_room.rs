@@ -25,7 +25,8 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
 }
 
 /// Marche horizontalement vers l'entité nommée, frame par frame. S'arrête quand
-/// le joueur atteint ou dépasse la cible, est bloqué, ou que la cible disparaît.
+/// le joueur atteint ou dépasse la cible, est bloqué, s'en éloigne (ex. respawn),
+/// ou que la cible disparaît.
 fn walk_to(s: &Shared, name: &str) -> RhaiResult<()> {
     target_x(s, name)?.ok_or_else(|| format!("walk_to : entité inconnue : {name}"))?;
     for _ in 0..WALK_BUDGET {
@@ -37,7 +38,8 @@ fn walk_to(s: &Shared, name: &str) -> RhaiResult<()> {
         }
         press(s, if dx > 0.0 { "right" } else { "left" }, 1);
         let nx = player_x(s)?;
-        if nx == x || (target - nx) * dx <= 0.0 {
+        let away = (target - nx).abs() > dx.abs();
+        if nx == x || away || (target - nx) * dx <= 0.0 {
             return Ok(());
         }
     }

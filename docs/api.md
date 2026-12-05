@@ -23,7 +23,8 @@ le jeu plante avant d'écrire le rapport).
 - `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,
   sans sauter) vers l'entité nommée. S'arrête dès que le joueur atteint ou dépasse
   son abscisse, est bloqué (n'a pas bougé pendant une frame, ex. contre un mur ou
-  une porte verrouillée), ou que la cible disparaît (ex. clé ramassée).
+  une porte verrouillée), s'éloigne de la cible (ex. respawn après une mort), ou que
+  la cible disparaît (ex. clé ramassée).
   Erreur si l'entité n'existe pas au départ, ou si elle n'est pas atteinte en 600 frames.
 
 ## Monde
