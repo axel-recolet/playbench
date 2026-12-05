@@ -31,8 +31,10 @@ fn une_partie_enregistree_se_rejoue_sur_le_jeu() {
     assert!(script.contains(r#"hold(["jump", "right"], 2);"#), "{script}");
     let mut replay = App::new();
     replay.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped(), GamePlugin));
-    let r = run_script(replay, "replay", &script);
-    assert!(r.passed, "{}\n{script}", r.summary());
+    // L'humain décommente ce qu'il attend : ici tout, qui doit être exact au replay.
+    let marked = script.replace("// assert(", "assert(");
+    let r = run_script(replay, "replay", &marked);
+    assert!(r.passed, "{}\n{marked}", r.summary());
     assert_eq!(r.assertions.len(), 7, "x, y, Inventory, Health, StandingOn, RespawnAt, InRoom");
     assert!(script.contains(r#"player().get("Health") == #{"hp": 3}"#), "{script}");
     assert!(script.contains(r#"player().get("InRoom") == "room1""#), "{script}");

@@ -132,16 +132,19 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` ouvre le jeu : on joue au
 clavier (un tick fixe par frame), et à la fermeture de la fenêtre le script de replay
 est écrit. Il contient `spawn_player(point)`, les entrées compressées (`step` si rien
-n'est tenu, `press` pour une action, `hold` pour plusieurs) puis des assertions sur
-l'état final : position du joueur à 0,01 près, PV, et chaque composant observé du joueur
-à valeur simple (booléen, entier, chaîne ; ex. `assert(player().get("InRoom") == "room1", ..)`).
+n'est tenu, `press` pour une action, `hold` pour plusieurs). Un replay **reproduit**, il
+ne vérifie rien d'office : l'état final (position à 0,01 près, composants observés du
+joueur à valeur simple) est proposé en assertions **commentées**, à décommenter pour ce
+qui est réellement attendu.
 Exemple :
 ```
 spawn_player("room1/start");
 step(12);
 press("right", 58);
 hold(["jump", "right"], 2);
-assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");
+// État final : décommenter ce qui est réellement attendu.
+// assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");
+// assert(player().get("InRoom") == "room1", "InRoom final");
 ```
 
 ## Rapport

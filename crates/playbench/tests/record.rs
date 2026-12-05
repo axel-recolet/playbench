@@ -21,25 +21,27 @@ fn les_ticks_identiques_sont_compresses() {
     let body: Vec<&str> = script.lines().filter(|l| !l.starts_with("//")).collect();
     assert_eq!(
         body,
-        [
-            r#"spawn_player("room1/start");"#,
-            "step(10);",
-            r#"press("right", 60);"#,
-            r#"hold(["jump", "right"], 3);"#,
-            r#"assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");"#,
-            r#"assert(player().pos().y > 125.99 && player().pos().y < 126.01, "y final = 126");"#,
-        ]
+        [r#"spawn_player("room1/start");"#, "step(10);", r#"press("right", 60);"#, r#"hold(["jump", "right"], 3);"#]
     );
 }
 
 #[test]
-fn composants_finaux_deviennent_des_assertions() {
+fn l_etat_final_est_propose_en_commentaire_pas_verifie() {
+    let rec = Recording { spawn: "s".into(), ticks: vec![] };
+    let end = FinalState { pos: Vec2::new(200.0, 126.004), observed: vec![] };
+    let script = to_script(&rec, &end);
+    assert!(script.contains(r#"// assert(player().pos().x > 199.99 && player().pos().x < 200.01, "x final = 200");"#), "{script}");
+    assert!(!script.lines().any(|l| l.starts_with("assert")), "aucune assertion active : {script}");
+}
+
+#[test]
+fn composants_finaux_proposes_en_commentaire() {
     let rec = Recording { spawn: "s".into(), ticks: vec![] };
     let observed = vec![("InRoom".into(), r#""room4""#.into()), ("Armed".into(), "true".into())];
     let end = FinalState { pos: Vec2::ZERO, observed };
     let script = to_script(&rec, &end);
-    assert!(script.contains(r#"assert(player().get("InRoom") == "room4", "InRoom final");"#), "{script}");
-    assert!(script.contains(r#"assert(player().get("Armed") == true, "Armed final");"#), "{script}");
+    assert!(script.contains(r#"// assert(player().get("InRoom") == "room4", "InRoom final");"#), "{script}");
+    assert!(script.contains(r#"// assert(player().get("Armed") == true, "Armed final");"#), "{script}");
 }
 
 /// Composants propres au faux jeu : une map et une liste, rejouées elles aussi.
@@ -100,7 +102,7 @@ fn une_session_enregistree_se_rejoue_a_l_identique() {
     assert!(replay.passed, "{}\n{script}", replay.summary());
     assert!(script.contains(r#"get("Health") == #{"hp": 2}"#), "{script}");
     assert!(script.contains(r#"get("Inventory") == ["gem"]"#), "{script}");
-    assert_eq!(replay.assertions.len(), 4);
+    assert_eq!(replay.assertions.len(), 0, "le replay reproduit, il ne vérifie rien d'office");
 }
 
 /// Comme `bevy_window` : la sortie est émise dans `Last` (fenêtre fermée), et
