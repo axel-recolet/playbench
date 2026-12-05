@@ -67,7 +67,7 @@ pub(crate) fn press(s: &Shared, action: &str, n: i64) {
 }
 
 /// Maintient plusieurs actions pendant `n` frames, puis les relâche.
-fn hold(s: &Shared, actions: &[String], n: i64) {
+pub(crate) fn hold(s: &Shared, actions: &[String], n: i64) {
     set_held(s, |held| held.extend(actions.iter().cloned()));
     step(s, n);
     set_held(s, |held| held.retain(|a| !actions.contains(a)));

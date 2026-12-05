@@ -52,8 +52,22 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
 
 ## Feuille de route
-1. [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
-   manuel (`actions/checkout` ne le gère pas)
-2. [x] Contrat `world.rs` détaché du plateformer : `StandingOn`, `Door`, `InRoom` vivent
+Priorité au développement de l'outil (API, jeux test) ; l'outillage vient après.
+
+### Développement
+1. [x] `walk_to` en 2D : deux axes à la fois (`left`/`right`, `up`/`down`), chaque axe
+   s'arrête seul ; utilisé dans Orchard (`02_walk_to.rhai`)
+2. [ ] Contrat restant : `Health` et `Inventory` encore dans `world.rs` ; les lire via
+   `get(comp)` et déplacer côté jeu ce qui n'est pas générique
+3. [ ] Requêtes multi-entités : ex. `entities_with("Comp")` pour vérifier un ensemble
+   (toutes les pommes ramassées, tous les ennemis morts)
+4. [ ] Exploration à graine fixe : entrées aléatoires déterministes pour chercher des
+   blocages ou plantages, avec script de replay du cas trouvé
+5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario
+6. [x] Contrat `world.rs` détaché du plateformer : `StandingOn`, `Door`, `InRoom` vivent
    dans Dungeon Keys ; les scénarios les lisent via `get(comp)` (composants observables)
-3. [ ] Publier les crates : doc, exemples, `cargo publish`
+
+### Plus tard (outillage)
+- [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
+  manuel (`actions/checkout` ne le gère pas)
+- [ ] Publier les crates : doc, exemples, `cargo publish`

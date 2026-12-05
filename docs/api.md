@@ -28,11 +28,12 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   (actions relâchées quand même). Ex. : `hold_until(["up"], || player().has("apple"), 120);`
 
 ## Déplacement
-- `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,
-  sans sauter) vers l'entité nommée. S'arrête dès que le joueur atteint ou dépasse
-  son abscisse, est bloqué (n'a pas bougé pendant une frame, ex. contre un mur ou
-  une porte verrouillée), s'éloigne de la cible (ex. respawn après une mort), ou que
-  la cible disparaît (ex. clé ramassée).
+- `walk_to(name)` : marche vers l'entité nommée, une frame à la fois, sur les deux axes
+  en même temps (`"left"`/`"right"` et `"up"`/`"down"`, sans sauter). Chaque axe s'arrête
+  quand le joueur atteint ou dépasse la cible sur cet axe, n'y progresse plus pendant
+  une frame (ex. contre un mur, une porte verrouillée, ou axe vertical d'un plateformer
+  sans action `"up"`), ou s'en éloigne (ex. respawn après une mort). `walk_to` se termine
+  quand plus aucun axe n'avance, ou que la cible disparaît (ex. clé ou fruit ramassé).
   Erreur si l'entité n'existe pas au départ, ou si elle n'est pas atteinte en 600 frames.
 
 ## Monde

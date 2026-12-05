@@ -16,3 +16,8 @@ serde_json = "1"
 anyhow = "1"
 playbench = { path = "crates/playbench" }
 playbench-derive = { path = "crates/playbench-derive" }
+
+# Pas d'infos de débogage pour les dépendances (Bevy) : objets plus petits,
+# liens plus rapides et moins de mémoire. Nos crates gardent les leurs.
+[profile.dev.package."*"]
+debug = false

@@ -1,6 +1,6 @@
 //! API de déplacement vers une cible, inventaire et points de vie (voir docs/api.md).
 
-use crate::api::{PlayerHandle, RhaiResult, player_entity, press};
+use crate::api::{PlayerHandle, RhaiResult, hold, player_entity};
 use crate::script::Shared;
 use crate::world::{Health, Inventory, find_named};
 use bevy::prelude::*;
@@ -16,40 +16,79 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
     engine.register_fn("hp", |p: &mut PlayerHandle| hp(&p.0));
 }
 
-/// Marche horizontalement vers l'entité nommée, frame par frame. S'arrête quand
-/// le joueur atteint ou dépasse la cible, est bloqué, s'en éloigne (ex. respawn),
-/// ou que la cible disparaît.
+/// Marche vers l'entité nommée, frame par frame, sur les deux axes à la fois
+/// (`left`/`right`, `up`/`down`). Un axe s'arrête quand le joueur atteint ou dépasse
+/// la cible, n'y progresse plus (bloqué, ou axe sans action dans ce jeu) ou s'en
+/// éloigne (ex. respawn). Fin quand plus aucun axe n'avance, ou si la cible disparaît.
 fn walk_to(s: &Shared, name: &str) -> RhaiResult<()> {
-    target_x(s, name)?.ok_or_else(|| format!("walk_to : entité inconnue : {name}"))?;
+    target(s, name)?.ok_or_else(|| format!("walk_to : entité inconnue : {name}"))?;
+    let axes = [Axis::X, Axis::Y];
+    let mut active = [true, true];
     for _ in 0..WALK_BUDGET {
-        let Some(target) = target_x(s, name)? else { return Ok(()) };
-        let x = player_x(s)?;
-        let dx = target - x;
-        if dx == 0.0 {
+        let Some(goal) = target(s, name)? else { return Ok(()) };
+        let from = player_pos(s)?;
+        let actions: Vec<String> = axes
+            .iter()
+            .zip(&mut active)
+            .filter_map(|(axis, on)| {
+                *on = *on && axis.of(goal) != axis.of(from);
+                on.then(|| axis.action(axis.of(goal) - axis.of(from)).to_string())
+            })
+            .collect();
+        if actions.is_empty() {
             return Ok(());
         }
-        press(s, if dx > 0.0 { "right" } else { "left" }, 1);
-        let nx = player_x(s)?;
-        let away = (target - nx).abs() > dx.abs();
-        if nx == x || away || (target - nx) * dx <= 0.0 {
-            return Ok(());
+        hold(s, &actions, 1);
+        let to = player_pos(s)?;
+        for (axis, on) in axes.iter().zip(&mut active) {
+            *on = *on && axis.progressed(axis.of(goal), axis.of(from), axis.of(to));
         }
     }
     Err(format!("walk_to : {name} non atteint en {WALK_BUDGET} frames").into())
 }
 
-/// Abscisse de l'entité nommée, ou `None` si elle n'existe pas.
-fn target_x(s: &Shared, name: &str) -> RhaiResult<Option<f32>> {
-    let mut s = s.borrow_mut();
-    let world = s.app.world_mut();
-    Ok(find_named(world, name).and_then(|e| world.get::<Transform>(e)).map(|t| t.translation.x))
+#[derive(Clone, Copy)]
+enum Axis {
+    X,
+    Y,
 }
 
-fn player_x(s: &Shared) -> RhaiResult<f32> {
+impl Axis {
+    fn of(self, p: Vec2) -> f32 {
+        match self {
+            Axis::X => p.x,
+            Axis::Y => p.y,
+        }
+    }
+
+    fn action(self, delta: f32) -> &'static str {
+        match (self, delta > 0.0) {
+            (Axis::X, true) => "right",
+            (Axis::X, false) => "left",
+            (Axis::Y, true) => "up",
+            (Axis::Y, false) => "down",
+        }
+    }
+
+    /// Vrai si l'axe doit continuer : il a bougé vers la cible sans l'atteindre.
+    fn progressed(self, goal: f32, from: f32, to: f32) -> bool {
+        let before = goal - from;
+        to != from && (goal - to).abs() < before.abs() && (goal - to) * before > 0.0
+    }
+}
+
+/// Position de l'entité nommée, ou `None` si elle n'existe pas.
+fn target(s: &Shared, name: &str) -> RhaiResult<Option<Vec2>> {
+    let mut s = s.borrow_mut();
+    let world = s.app.world_mut();
+    Ok(find_named(world, name).and_then(|e| world.get::<Transform>(e)).map(|t| t.translation.truncate()))
+}
+
+fn player_pos(s: &Shared) -> RhaiResult<Vec2> {
     let mut s = s.borrow_mut();
     let world = s.app.world_mut();
     let player = player_entity(world)?;
-    Ok(world.get::<Transform>(player).map_or(0.0, |t| t.translation.x))
+    Ok(world.get::<Transform>(player).map_or(Vec2::ZERO, |t| t.translation.truncate()))
 }
 
 fn has(s: &Shared, item: &str) -> RhaiResult<bool> {

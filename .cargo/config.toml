@@ -1,0 +1,4 @@
+# rust-lld : bien plus rapide et moins gourmand en mémoire que link.exe (MSVC)
+# pour lier les nombreux binaires qui embarquent Bevy (jeux, tests).
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
