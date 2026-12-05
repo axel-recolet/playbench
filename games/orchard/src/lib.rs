@@ -22,6 +22,10 @@ const FRUITS: [(&str, Vec2); 3] =
 #[derive(Component, Debug, Observable)]
 pub struct Fruit;
 
+/// Fruits cueillis par le joueur, désignés par nom (ex. `"apple"`).
+#[derive(Component, Default, Debug, Observable)]
+pub struct Inventory(pub Vec<String>);
+
 /// Logique du jeu, indépendante du rendu.
 pub struct GamePlugin;
 
@@ -30,6 +34,7 @@ impl Plugin for GamePlugin {
         app.add_plugins(actions::plugin)
             .insert_resource(PlayerSpawner(spawn_player))
             .observe::<Fruit>()
+            .observe::<Inventory>()
             .add_systems(Startup, setup)
             .add_systems(PostStartup, spawn_for_human)
             .add_systems(FixedUpdate, (walk, pick).chain())

@@ -3,7 +3,7 @@ spawn_player("room5/start");
 walk_to("spikes");
 assert(last_event("death") == "spikes", "tué par les pics");
 assert(last_event("respawn") == "room5/start", "réapparu au départ");
-assert(player().hp() == 3, "PV restaurés");
+assert(player().get("Health").hp == 3, "PV restaurés");
 // Sauter par-dessus les pics, puis activer le checkpoint.
 press("right", 24);
 press("jump", 1);

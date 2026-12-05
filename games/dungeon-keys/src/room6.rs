@@ -24,6 +24,8 @@ pub fn plugin(app: &mut App) {
 
 fn setup(mut commands: Commands) {
     block(&mut commands, "room6/ground", Vec2::new(4600.0, -10.0), Vec2::new(600.0, 20.0), false);
+    // Mur de bord droit du niveau, trop haut pour être sauté.
+    block(&mut commands, "edge_right", Vec2::new(4916.0, 200.0), Vec2::new(32.0, 400.0), false);
     commands.spawn((
         Name::new("lever"),
         Lever::default(),

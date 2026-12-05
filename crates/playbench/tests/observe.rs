@@ -67,9 +67,12 @@ fn snapshot_rhai_renvoie_le_texte_et_l_ajoute_au_rapport() {
 }
 
 #[test]
-fn inventaire_apparait_dans_le_snapshot() {
+fn une_liste_apparait_dans_le_snapshot() {
+    #[derive(Component, Observable)]
+    struct Inventory(Vec<String>);
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, PlaybenchPlugin::stepped()));
+    app.observe::<Inventory>();
     let inv = Inventory(vec!["a".into(), "b".into()]);
     app.world_mut().spawn((Name::new("bag"), inv, Transform::default()));
     let snap = snapshot(app.world_mut());

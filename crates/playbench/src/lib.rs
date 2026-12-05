@@ -6,11 +6,13 @@ use std::path::PathBuf;
 extern crate self as playbench;
 
 mod api;
+mod api_ascii;
 mod api_entity;
 mod api_events;
 mod api_room;
 mod api_screenshot;
 mod api_time;
+pub mod ascii;
 pub mod input;
 pub mod observe;
 pub mod record;
@@ -30,7 +32,7 @@ pub mod prelude {
     pub use crate::report::Report;
     pub use crate::run_script;
     pub use crate::time::TimeMode;
-    pub use crate::world::{Cell, GameEvent, Health, Inventory, Player, PlayerSpawner, SpawnPoint};
+    pub use crate::world::{Cell, GameEvent, Player, PlayerSpawner, SpawnPoint};
     pub use crate::PlaybenchPlugin;
 }
 
@@ -56,9 +58,7 @@ impl Plugin for PlaybenchPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<input::VirtualInput>().add_message::<world::GameEvent>();
         observe::ObserveAppExt::observe::<world::Player>(app);
-        observe::ObserveAppExt::observe::<world::Inventory>(app);
         observe::ObserveAppExt::observe::<world::Cell>(app);
-        observe::ObserveAppExt::observe::<world::Health>(app);
         if let Some(path) = self.record.clone() {
             time::enable_stepped(app, time::TimeMode::Recording);
             recorder::plugin(app, path);

@@ -1,8 +1,8 @@
-//! API de déplacement vers une cible, inventaire et points de vie (voir docs/api.md).
+//! API de déplacement vers une cible : `walk_to` (voir docs/api.md).
 
-use crate::api::{PlayerHandle, RhaiResult, hold, player_entity};
+use crate::api::{RhaiResult, hold, player_entity};
 use crate::script::Shared;
-use crate::world::{Health, Inventory, find_named};
+use crate::world::find_named;
 use bevy::prelude::*;
 use rhai::Engine;
 
@@ -12,8 +12,6 @@ const WALK_BUDGET: u32 = 600;
 pub(crate) fn register(engine: &mut Engine, session: &Shared) {
     let s = session.clone();
     engine.register_fn("walk_to", move |name: &str| walk_to(&s, name));
-    engine.register_fn("has", |p: &mut PlayerHandle, item: &str| has(&p.0, item));
-    engine.register_fn("hp", |p: &mut PlayerHandle| hp(&p.0));
 }
 
 /// Marche vers l'entité nommée, frame par frame, sur les deux axes à la fois
@@ -89,19 +87,4 @@ fn player_pos(s: &Shared) -> RhaiResult<Vec2> {
     let world = s.app.world_mut();
     let player = player_entity(world)?;
     Ok(world.get::<Transform>(player).map_or(Vec2::ZERO, |t| t.translation.truncate()))
-}
-
-fn has(s: &Shared, item: &str) -> RhaiResult<bool> {
-    let mut s = s.borrow_mut();
-    let world = s.app.world_mut();
-    let player = player_entity(world)?;
-    Ok(world.get::<Inventory>(player).is_some_and(|inv| inv.0.iter().any(|i| i == item)))
-}
-
-fn hp(s: &Shared) -> RhaiResult<i64> {
-    let mut s = s.borrow_mut();
-    let world = s.app.world_mut();
-    let player = player_entity(world)?;
-    let health = world.get::<Health>(player).ok_or("le joueur n'a pas de Health")?;
-    Ok(health.hp.into())
 }

@@ -2,6 +2,7 @@
 //! `ui_text` dans les scénarios.
 
 use bevy::prelude::*;
+use crate::level::Health;
 use crate::rooms::InRoom;
 use playbench::prelude::*;
 

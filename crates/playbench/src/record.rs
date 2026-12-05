@@ -14,8 +14,7 @@ pub struct Recording {
 /// État final du joueur, transformé en assertions de non-régression.
 pub struct FinalState {
     pub pos: Vec2,
-    pub hp: Option<i32>,
-    /// Composants observés du joueur à valeur simple : `(nom, littéral Rhai)`.
+    /// Composants observés du joueur : `(nom, littéral Rhai)`.
     pub observed: Vec<(String, String)>,
 }
 
@@ -28,9 +27,6 @@ pub fn to_script(rec: &Recording, end: &FinalState) -> String {
     }
     out += &pos_assert("x", end.pos.x);
     out += &pos_assert("y", end.pos.y);
-    if let Some(hp) = end.hp {
-        out += &format!("assert(player().hp() == {hp}, \"PV finaux = {hp}\");\n");
-    }
     for (name, value) in &end.observed {
         out += &format!("assert(player().get({name:?}) == {value}, \"{name} final\");\n");
     }
