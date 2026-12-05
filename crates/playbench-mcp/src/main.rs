@@ -2,6 +2,7 @@
 //! (commande : `$PLAYBENCH_GAME`, par défaut `cargo run -q -p dungeon-keys --`).
 
 mod runner;
+mod snapshot;
 mod server;
 
 use rmcp::{ServiceExt, transport::stdio};

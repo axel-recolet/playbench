@@ -21,7 +21,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
     puis `app.observe::<T>()` pour l'enregistrer.
 - `crates/playbench-derive` : proc-macro `#[derive(Observable)]`.
 - `crates/playbench-mcp` : serveur MCP (stdio) qui pilote le jeu via un canal local.
-  Outils : `run_script`, `get_api_docs` (faits) ; `snapshot`, `screenshot` (prévus).
+  Outils : `run_script`, `get_api_docs`, `snapshot` (faits) ; `screenshot` (prévu).
 - `games/dungeon-keys` : jeu test 2D (puzzle-plateformer à clés). Chaque salle teste une
   fonctionnalité de l'outil. Ce n'est PAS un produit : il sert à stresser Playbench.
 - `scenarios/` : scénarios Rhai, qui servent aussi de tests de non-régression.
@@ -47,7 +47,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   (défaut `cargo run -q -p dungeon-keys --`), rapport écrit dans `$PLAYBENCH_REPORT`.
 
 ## Feuille de route
-1. [ ] Outils MCP `snapshot` et `screenshot`
+1. [ ] Outil MCP `screenshot` (`snapshot` fait)
 2. [ ] Captures clés dans le rapport (sur assertion échouée ou appel explicite)
 3. [ ] Rapports plus compacts : agréger les événements répétés, plafonner la taille
 4. [ ] Exécuter `scenarios/` en CI comme tests de non-régression

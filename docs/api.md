@@ -6,7 +6,9 @@ ajouter `--window` pour voir). Le jeu n'avance que lorsque le scénario le deman
 
 Via MCP : `get_api_docs` renvoie cette page, `run_script(code)` exécute un scénario
 dans un nouveau processus du jeu et renvoie le rapport JSON (ou la fin de stderr si
-le jeu plante avant d'écrire le rapport).
+le jeu plante avant d'écrire le rapport). `snapshot(setup?)` exécute le script
+`setup` (optionnel) puis `snapshot()`, et ne renvoie que le texte de l'état
+(ou le rapport complet si le script échoue).
 
 ## Temps
 - `step(frames)` : avance de N frames (60 frames = 1 s), sans entrée.
