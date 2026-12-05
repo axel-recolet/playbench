@@ -44,6 +44,8 @@ impl PlaybenchPlugin {
 impl Plugin for PlaybenchPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<input::VirtualInput>();
+        observe::ObserveAppExt::observe::<world::Player>(app);
+        observe::ObserveAppExt::observe::<world::StandingOn>(app);
         if self.stepped || self.scenario.is_some() {
             time::enable_stepped(app);
         } else {

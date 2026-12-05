@@ -17,13 +17,24 @@ ajouter `--window` pour voir). Le jeu n'avance que lorsque le scénario le deman
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` → `.on_platform(name)` : vrai si le joueur se tient sur la plateforme nommée.
 
+## État sémantique
+- `snapshot()` : texte compact, une ligne par entité nommée portant un composant
+  observable, triées par nom. Renvoyé au script et ajouté au rapport (événement `snapshot`).
+  Exemple :
+  ```
+  B pos=(200,100) Collider{size=(160,20) one_way=true}
+  ground pos=(0,-10) Collider{size=(2000,20) one_way=false}
+  player pos=(200,126) Player StandingOn(B) Velocity((0,0))
+  ```
+  Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom.
+
 ## Vérifications
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
 
 ## Rapport
 - JSON dans `target/playbench/report.json` : `scenario`, `passed`, `frames`,
-  `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`script_error`).
-- stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec.
+  `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`script_error`, `snapshot`).
+- stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec (les snapshots n'y figurent pas).
 - Code de sortie non nul si une assertion échoue ou si le script plante.
 
 ## Pas encore implémenté

@@ -16,6 +16,9 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   - état sémantique (composants annotés `#[derive(Observable)]` → résumé lisible)
   - moteur Rhai + API de scénario
   - journal d'événements et rapport JSON
+  - côté jeu : `#[derive(Observable)]` (`#[observe(skip)]` pour masquer un champ)
+    puis `app.observe::<T>()` pour l'enregistrer.
+- `crates/playbench-derive` : proc-macro `#[derive(Observable)]`.
 - `crates/playbench-mcp` : serveur MCP (stdio) qui pilote le jeu via un canal local.
   Outils : `run_script`, `get_api_docs`, `snapshot`, `screenshot`.
 - `games/dungeon-keys` : jeu test 2D (puzzle-plateformer à clés). Chaque salle teste une
@@ -42,7 +45,7 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
 1. [x] Temps déterministe + injection d'entrées
 2. [x] Moteur Rhai + `press`, `step`, `player()`, `assert`
 3. [x] Rapport JSON + CLI
-4. [ ] État sémantique (`Observable`) + `snapshot`
+4. [x] État sémantique (`Observable`) + `snapshot`
 5. [ ] Serveur MCP (`run_script`, `get_api_docs`)
 6. [ ] Salles 1 à 6 du jeu test, chacune avec son scénario
 7. [ ] Replay : enregistrer une session → script Rhai

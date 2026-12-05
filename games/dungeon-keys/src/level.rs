@@ -7,18 +7,20 @@ use playbench::prelude::*;
 pub const PLAYER_SIZE: Vec2 = Vec2::splat(32.0);
 
 /// Obstacle de collision, avec sa taille.
-#[derive(Component)]
+#[derive(Component, Observable)]
 pub struct Collider {
     pub size: Vec2,
     pub one_way: bool,
 }
 
 /// Vitesse du joueur.
-#[derive(Component, Default)]
+#[derive(Component, Default, Observable)]
 pub struct Velocity(pub Vec2);
 
 pub fn plugin(app: &mut App) {
     app.insert_resource(PlayerSpawner(spawn_player))
+        .observe::<Collider>()
+        .observe::<Velocity>()
         .add_systems(Startup, setup)
         .add_systems(PostStartup, spawn_for_human);
 }

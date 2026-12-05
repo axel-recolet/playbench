@@ -1,14 +1,15 @@
 //! Contrat entre Playbench et le jeu : ce que le jeu doit exposer
 //! pour que l'API de scénario fonctionne.
 
+use crate::observe::Observable;
 use bevy::prelude::*;
 
 /// Marque l'entité joueur (avec un `Transform`).
-#[derive(Component, Default, Debug)]
+#[derive(Component, Default, Debug, Observable)]
 pub struct Player;
 
 /// Plateforme sur laquelle se tient le joueur (entité nommée via `Name`).
-#[derive(Component, Default, Debug)]
+#[derive(Component, Default, Debug, Observable)]
 pub struct StandingOn(pub Option<Entity>);
 
 /// Point d'apparition, désigné par son `Name` (ex. `"room1/start"`).
