@@ -23,6 +23,9 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`, `"interact"` (actionner un levier au contact).
 - `hold(actions, frames)` : comme `press`, mais maintient plusieurs actions à la fois
   (ex. `hold(["right", "jump"], 3)`).
+- `hold_until(actions, cond, max)` : maintient `actions` jusqu'à ce que la closure `cond`
+  soit vraie, puis les relâche ; renvoie le nombre de frames. Erreur après `max` frames
+  (actions relâchées quand même). Ex. : `hold_until(["up"], || player().has("apple"), 120);`
 
 ## Déplacement
 - `walk_to(name)` : marche horizontalement (`"left"`/`"right"`, une frame à la fois,
