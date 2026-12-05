@@ -80,15 +80,18 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 ## Vue ASCII
 - `ascii(cols, rows)` : vue texte de la scène centrée sur le joueur, `cols` × `rows`
   caractères, 1 caractère = 16 px, ligne du haut = y le plus grand. Sans rendu ni fenêtre.
-  Seuls les sprites de taille connue (`Sprite::custom_size`) sont dessinés : `@` le joueur,
-  la première lettre du nom (dernier segment après `/`) pour les petites entités nommées
-  (≤ 32 px), `#` pour les grandes ou sans nom (sols, murs). Une légende suit la grille
+  Sprites et meshes 2D sont dessinés, à leur taille × `Transform::scale` (taille :
+  `custom_size`, sinon l'image, sinon 1 × 1 pour un sprite de couleur ; `Aabb` pour un
+  `Mesh2d`) : `@` le joueur, la première lettre du nom (dernier segment après `/`) pour
+  les petites entités (≤ 32 px) — à défaut de nom, celle du premier composant observé
+  (`b=Ball`) —, `#` pour les grandes ou anonymes (sols, murs). Une légende suit la grille
   (ex. `e=enemy k=key_red`). Renvoyée au script et ajoutée au rapport (événement `ascii`).
   Pseudo-vidéo : alterner déplacements et vues, ex.
   `for i in 0..5 { hold(["right"], 20); ascii(40, 8); }`.
 - Vue automatique : à la première assertion échouée (ou erreur de script), une vue
   40 × 10 est ajoutée au rapport (événement `fail_view`) et à la fin du résumé
-  (`vue à la frame N :`), s'il y a un joueur. Sans rendu ni fenêtre.
+  (`vue à la frame N :`), s'il y a un joueur. Sans rendu ni fenêtre. La capture d'écran
+  d'échec n'est tentée que si le rendu tourne vraiment (GPU, `--window`).
 
 ## Capture d'écran
 - `screenshot(path)` : écrit une image PNG 1280×720 de la scène dans `path`. Nécessite le
