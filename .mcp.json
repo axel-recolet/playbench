@@ -2,7 +2,7 @@
   "mcpServers": {
     "playbench": {
       "command": "cargo",
-      "args": ["run", "-q", "-p", "playbench-mcp"]
+      "args": ["run", "-q", "-p", "playbench-mcp", "--target-dir", "target/mcp"]
     }
   }
 }
