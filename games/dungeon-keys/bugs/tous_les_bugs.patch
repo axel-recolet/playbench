@@ -1,0 +1,108 @@
+diff --git a/games/dungeon-keys/src/level.rs b/games/dungeon-keys/src/level.rs
+index 92f8e7c..bda47ee 100644
+--- a/games/dungeon-keys/src/level.rs
++++ b/games/dungeon-keys/src/level.rs
+@@ -61,7 +61,8 @@ fn setup(mut commands: Commands) {
+     block(&mut commands, "ground", Vec2::new(0.0, -10.0), Vec2::new(2000.0, 20.0), false);
+     block(&mut commands, "B", Vec2::new(200.0, 100.0), Vec2::new(160.0, 20.0), true);
+     // Mur de bord gauche du niveau, trop haut pour être sauté.
+-    block(&mut commands, "edge_left", Vec2::new(-1016.0, 200.0), Vec2::new(32.0, 400.0), false);
++    // BUG
++    let _ = 0; //block(&mut commands, "edge_left", Vec2::new(-1016.0, 200.0), Vec2::new(32.0, 400.0), false);
+     commands.spawn((Name::new("room1/start"), SpawnPoint, Transform::from_xyz(0.0, 16.0, 0.0)));
+ }
+ 
+diff --git a/games/dungeon-keys/src/life.rs b/games/dungeon-keys/src/life.rs
+index 7c96723..676fc37 100644
+--- a/games/dungeon-keys/src/life.rs
++++ b/games/dungeon-keys/src/life.rs
+@@ -75,7 +75,6 @@ fn die_and_respawn(
+         let cause = match hazard {
+             Some((name, _, _)) => name.as_str().to_owned(),
+             None if hp.hp <= 0 => "hp".into(),
+-            None if t.translation.y < FALL_Y => "fall".into(),
+             None => continue,
+         };
+         out.write(GameEvent { kind: "death".into(), detail: cause });
+diff --git a/games/dungeon-keys/src/room2.rs b/games/dungeon-keys/src/room2.rs
+index 3224503..2a924a5 100644
+--- a/games/dungeon-keys/src/room2.rs
++++ b/games/dungeon-keys/src/room2.rs
+@@ -31,7 +31,7 @@ pub fn plugin(app: &mut App) {
+ 
+ fn setup(mut commands: Commands) {
+     // Le sol va jusqu'à la salle 3 (x = 2100) : on y passe à pied.
+-    block(&mut commands, "room2/ground", Vec2::new(1550.0, -10.0), Vec2::new(1100.0, 20.0), false);
++    block(&mut commands, "room2/ground", Vec2::new(1500.0, -10.0), Vec2::new(1000.0, 20.0), false);
+     for (name, x) in [("room2/start", 1100.0), ("room2/key_side", 1300.0)] {
+         commands.spawn((Name::new(name), SpawnPoint, Transform::from_xyz(x, 16.0, 0.0)));
+     }
+diff --git a/games/dungeon-keys/src/room3.rs b/games/dungeon-keys/src/room3.rs
+index a6f5a29..2d3360f 100644
+--- a/games/dungeon-keys/src/room3.rs
++++ b/games/dungeon-keys/src/room3.rs
+@@ -29,12 +29,12 @@ fn center(c: Cell) -> Vec2 {
+ 
+ fn setup(mut commands: Commands) {
+     // Sol continu jusqu'à la salle 4 (x = 2800).
+-    block(&mut commands, "room3/ground", Vec2::new(2450.0, -10.0), Vec2::new(700.0, 20.0), false);
++    block(&mut commands, "room3/ground", Vec2::new(2400.0, -10.0), Vec2::new(600.0, 20.0), false);
+     // Mur bas : il bloque les caisses mais se franchit d'un saut (~133 px).
+-    let wall = Vec2::new(TILE, 2.0 * TILE);
+-    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, TILE), wall, false);
++    let wall = Vec2::new(TILE, 200.0);
++    block(&mut commands, "room3/wall", Vec2::new(center(Cell { x: 0, y: 0 }).x, 100.0), wall, false);
+     // Muret à droite : garde les caisses dans la salle, le joueur le saute.
+-    block(&mut commands, "room3/stopper", Vec2::new(center(Cell { x: 20, y: 0 }).x, TILE), wall, false);
++    if false { block(&mut commands, "room3/stopper", Vec2::new(center(Cell { x: 20, y: 0 }).x, TILE), wall, false); }
+     let start = center(Cell { x: 3, y: 0 });
+     commands.spawn((Name::new("room3/start"), SpawnPoint, Transform::from_translation(start.extend(0.0))));
+     for (name, x) in [("crate_b", 1), ("crate_a", 6)] {
+diff --git a/games/dungeon-keys/src/room4.rs b/games/dungeon-keys/src/room4.rs
+index 1439545..1b76682 100644
+--- a/games/dungeon-keys/src/room4.rs
++++ b/games/dungeon-keys/src/room4.rs
+@@ -35,7 +35,7 @@ pub fn plugin(app: &mut App) {
+ 
+ fn setup(mut commands: Commands) {
+     // Sol continu de la salle 3 à la salle 5 (x de 2800 à 3600).
+-    block(&mut commands, "room4/ground", Vec2::new(3200.0, -10.0), Vec2::new(800.0, 20.0), false);
++    block(&mut commands, "room4/ground", Vec2::new(3200.0, -10.0), Vec2::new(600.0, 20.0), false);
+     commands.spawn((Name::new("room4/start"), SpawnPoint, Transform::from_xyz(3200.0, 16.0, 0.0)));
+     commands.spawn((
+         Name::new("enemy"),
+@@ -52,7 +52,7 @@ fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>, obstacles: Obstacles) {
+     for (mut p, mut t) in &mut q {
+         let from = t.translation.x;
+         t.translation.x += p.dir * p.speed;
+-        if blocked(&t, &obstacles) {
++        if false && blocked(&t, &obstacles) {
+             t.translation.x = from;
+             p.dir = -p.dir;
+         } else if t.translation.x <= p.left || t.translation.x >= p.right {
+diff --git a/games/dungeon-keys/src/room5.rs b/games/dungeon-keys/src/room5.rs
+index d48b1fd..2254e55 100644
+--- a/games/dungeon-keys/src/room5.rs
++++ b/games/dungeon-keys/src/room5.rs
+@@ -14,7 +14,7 @@ pub fn plugin(app: &mut App) {
+ 
+ fn setup(mut commands: Commands) {
+     // Sol continu depuis la salle 4 (x = 3600).
+-    block(&mut commands, "room5/ground", Vec2::new(3950.0, -10.0), Vec2::new(700.0, 20.0), false);
++    block(&mut commands, "room5/ground", Vec2::new(4000.0, -10.0), Vec2::new(600.0, 20.0), false);
+     commands.spawn((Name::new("room5/start"), SpawnPoint, Transform::from_xyz(3750.0, 16.0, 0.0)));
+     for (name, x) in [("spikes", 3900.0), ("spikes_2", 4200.0)] {
+         commands.spawn((
+diff --git a/games/dungeon-keys/src/room6.rs b/games/dungeon-keys/src/room6.rs
+index 403a42c..78f04a0 100644
+--- a/games/dungeon-keys/src/room6.rs
++++ b/games/dungeon-keys/src/room6.rs
+@@ -25,7 +25,7 @@ pub fn plugin(app: &mut App) {
+ fn setup(mut commands: Commands) {
+     block(&mut commands, "room6/ground", Vec2::new(4600.0, -10.0), Vec2::new(600.0, 20.0), false);
+     // Mur de bord droit du niveau, trop haut pour être sauté.
+-    block(&mut commands, "edge_right", Vec2::new(4916.0, 200.0), Vec2::new(32.0, 400.0), false);
++    if false { block(&mut commands, "edge_right", Vec2::new(4916.0, 200.0), Vec2::new(32.0, 400.0), false); }
+     commands.spawn((
+         Name::new("lever"),
+         Lever::default(),

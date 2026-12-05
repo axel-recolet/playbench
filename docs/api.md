@@ -54,6 +54,9 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   (composant `Cell`, ex. caisses). Erreur si l'entité n'existe pas ou n'a pas de case.
 
 ## UI
+- `entities_with(comp)` : tableau des entités **nommées** portant le composant observé
+  `comp`, triées par nom (mêmes méthodes que `entity`, plus `name()`). Erreur si `comp`
+  n'est pas observé. Ex. : `invariant("caisses dans la salle 3", || entities_with("Crate").all(|c| c.pos().x < 2800.0));`
 - `ui_text(name)` : texte du nœud d'UI nommé (ex. `ui_text("hud/hp") == "PV 3"`).
   Erreur si le nœud n'existe pas ou n'a pas de texte.
 
@@ -99,6 +102,31 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
 
 ## Vérifications
 - `assert(cond, message)` : enregistre une assertion dans le rapport (n'arrête pas le script).
+- `invariant(nom, cond)` : déclare une règle vérifiée **après chaque frame** jusqu'à la
+  fin du script (pendant `step`, `press`, `wait_until`…). La première violation est
+  enregistrée comme assertion ratée `"invariant : nom"` avec sa frame (et la vue
+  `fail_view`) ; l'invariant est ensuite désactivé. Une erreur dans `cond` compte
+  comme violation (message dans `detail`) : déclarer après `spawn_player`.
+  Ex. : `invariant("au-dessus du vide", || player().pos().y > -250.0);`
+
+## Exploration
+- `explore(opts)` : joue des entrées aléatoires **déterministes** (même graine, même
+  partie) sous les invariants déclarés, et s'arrête au premier problème :
+  - violation d'invariant ;
+  - joueur bloqué : aucune nouvelle case de 32 unités visitée depuis `stall` frames
+    (immobile ou tournant en rond ; une mort relance le compteur). Peut aussi signaler
+    la fin du niveau ou un passage trop dur pour du hasard : regarder `fail_view` ;
+  - morts en boucle : `deaths` morts séparées de moins de 15 frames.
+  Un problème est rapporté comme assertion ratée (avec `fail_view`) et un événement
+  `"replay"` contient le script `hold(...)` qui le reproduit, à coller après le setup
+  du scénario (seule une violation d'invariant y redevient une assertion).
+  Options : `seed` (défaut 0), `frames` (budget, défaut 3600), `actions` (poids, requis,
+  ex. `#{ right: 3, jump: 2, left: 1 }` ; chaque segment maintient 1 ou 2 actions
+  pendant 1 à `segment` frames, défaut 120 ; des segments longs poussent les objets),
+  `stall` (défaut 1200, 0 = ignorer), `deaths` (défaut 3,
+  0 = ignorer).
+  Renvoie `#{ frames, found, replay }`.
+  Ex. : `assert(!explore(#{ seed: 1, frames: 1800, actions: #{ right: 3, jump: 2 } }).found, "rien trouvé");`
 
 ## Replay
 `cargo run -p dungeon-keys -- --record scenarios/rec.rhai` ouvre le jeu : on joue au

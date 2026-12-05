@@ -13,13 +13,14 @@ const ORIGIN_X: f32 = 2100.0;
 const PUSH_FRAMES: u32 = 8;
 
 /// Caisse poussable ; compte les frames de poussée consécutives.
-#[derive(Component, Default)]
+#[derive(Component, Default, Observable)]
 pub struct Crate {
+    #[observe(skip)]
     pushed: u32,
 }
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(Startup, setup).add_systems(FixedUpdate, push_crates.after(move_player));
+    app.observe::<Crate>().add_systems(Startup, setup).add_systems(FixedUpdate, push_crates.after(move_player));
 }
 
 /// Centre d'une case.

@@ -12,6 +12,9 @@ pub(crate) type Shared = Rc<RefCell<Session>>;
 pub(crate) struct Session {
     pub app: App,
     pub report: Report,
+    pub invariants: Vec<crate::api_invariant::Invariant>,
+    /// Moteur et AST du script en cours (pour vérifier les invariants).
+    pub runtime: Option<crate::api_invariant::Runtime>,
 }
 
 /// Exécute `code` sur `app` et renvoie le rapport.
@@ -20,10 +23,15 @@ pub fn run_script(mut app: App, name: &str, code: &str) -> Report {
     app.cleanup();
     app.update(); // démarrage : Startup, aucun tick fixe.
     let report = Report { scenario: name.into(), passed: true, ..default() };
-    let session = Rc::new(RefCell::new(Session { app, report }));
-    let engine = api::engine(&session);
-    let result = engine.run(code);
+    let session = Rc::new(RefCell::new(Session { app, report, invariants: vec![], runtime: None }));
+    let engine = Rc::new(api::engine(&session));
+    let result = engine.compile(code).map_err(Into::into).and_then(|ast| {
+        let ast = Rc::new(ast);
+        session.borrow_mut().runtime = Some((engine.clone(), ast.clone()));
+        engine.run_ast(&ast)
+    });
     let mut s = session.borrow_mut();
+    s.runtime = None; // casse le cycle session -> moteur -> session.
     if let Err(e) = result {
         s.report.fail(&e.to_string());
         crate::api_ascii::on_failure(&mut s);

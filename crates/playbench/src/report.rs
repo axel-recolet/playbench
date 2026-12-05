@@ -56,6 +56,14 @@ impl Report {
         self.assertions.push(Assertion { frame, expr: expr.into(), ok, detail: None });
     }
 
+    /// Enregistre la violation d'un invariant (assertion ratée, avec détail éventuel).
+    pub fn violation(&mut self, expr: &str, detail: Option<String>) {
+        self.record(expr, false);
+        if let Some(last) = self.assertions.last_mut() {
+            last.detail = detail;
+        }
+    }
+
     /// Enregistre une erreur fatale du script (ex. erreur Rhai).
     pub fn fail(&mut self, detail: &str) {
         self.passed = false;

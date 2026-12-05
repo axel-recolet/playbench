@@ -48,19 +48,25 @@ pub(crate) fn engine(session: &Shared) -> Engine {
     crate::api_time::register(&mut engine, session);
     crate::api_events::register(&mut engine, session);
     crate::api_screenshot::register(&mut engine, session);
+    crate::api_invariant::register(&mut engine, session);
+    crate::api_explore::register(&mut engine, session);
     engine
 }
 
 pub(crate) fn step(s: &Shared, n: i64) {
-    let mut s = s.borrow_mut();
-    let s = &mut *s;
     for _ in 0..n.max(0) {
-        s.app.update();
-        s.report.frames += 1;
-        let mut messages = s.app.world_mut().resource_mut::<Messages<GameEvent>>();
-        for e in messages.drain() {
-            s.report.event(&e.kind, &e.detail);
-        }
+        frame(&mut s.borrow_mut());
+        crate::api_invariant::check(s);
+    }
+}
+
+/// Une frame : mise à jour du jeu et journal de ses événements.
+fn frame(s: &mut crate::script::Session) {
+    s.app.update();
+    s.report.frames += 1;
+    let mut messages = s.app.world_mut().resource_mut::<Messages<GameEvent>>();
+    for e in messages.drain() {
+        s.report.event(&e.kind, &e.detail);
     }
 }
 

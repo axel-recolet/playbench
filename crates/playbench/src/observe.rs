@@ -150,6 +150,18 @@ pub fn get_observed(world: &World, e: Entity, name: &str) -> Result<Dynamic, Str
     Ok((o.dynamic)(world, e).unwrap_or(Dynamic::UNIT))
 }
 
+/// Entités nommées portant le composant observé `name`, triées par nom.
+pub fn named_with(world: &mut World, name: &str) -> Result<Vec<String>, String> {
+    let o = observers(world).into_iter().find(|o| o.name == name);
+    let o = o.ok_or_else(|| format!("composant non observé : {name}"))?;
+    let mut q = world.query::<(Entity, &Name)>();
+    let world = &*world;
+    let mut names: Vec<String> =
+        q.iter(world).filter(|(e, _)| (o.dynamic)(world, *e).is_some()).map(|(_, n)| n.as_str().into()).collect();
+    names.sort();
+    Ok(names)
+}
+
 /// Tous les composants observés présents sur `e` : `(nom, valeur)`.
 pub fn all_observed(world: &World, e: Entity) -> Vec<(&'static str, Dynamic)> {
     observers(world).iter().filter_map(|o| Some((o.name, (o.dynamic)(world, e)?))).collect()
