@@ -1,37 +1,52 @@
 //! Playbench : banc de playtest déterministe pour agents IA.
 
 use bevy::prelude::*;
+use std::path::PathBuf;
 
+mod api;
+pub mod input;
 pub mod report;
+mod script;
+pub mod time;
+pub mod world;
 
-/// Mode d'exécution du temps.
-#[derive(Resource, Default, Debug)]
-pub enum TimeMode {
-    /// Temps normal (jeu joué par un humain).
-    #[default]
-    RealTime,
-    /// Pas-à-pas : le jeu n'avance que sur demande du scénario.
-    Stepped { pending_frames: u32 },
-}
+pub use script::run_script;
 
-/// Entrées virtuelles injectées par un scénario.
-#[derive(Resource, Default, Debug)]
-pub struct VirtualInput {
-    pub held: Vec<String>,
+pub mod prelude {
+    pub use crate::input::VirtualInput;
+    pub use crate::report::Report;
+    pub use crate::run_script;
+    pub use crate::time::TimeMode;
+    pub use crate::world::{Player, PlayerSpawner, SpawnPoint, StandingOn};
+    pub use crate::PlaybenchPlugin;
 }
 
 /// Plugin principal.
+#[derive(Default)]
 pub struct PlaybenchPlugin {
-    /// Scénario Rhai à exécuter au démarrage (optionnel).
-    pub scenario: Option<std::path::PathBuf>,
+    /// Scénario Rhai à exécuter (remplace la boucle du jeu).
+    pub scenario: Option<PathBuf>,
+    /// Temps pas-à-pas même sans scénario (tests).
+    pub stepped: bool,
+}
+
+impl PlaybenchPlugin {
+    /// Temps pas-à-pas, sans runner de scénario : pour les tests.
+    pub fn stepped() -> Self {
+        Self { scenario: None, stepped: true }
+    }
 }
 
 impl Plugin for PlaybenchPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<TimeMode>()
-            .init_resource::<VirtualInput>()
-            .init_resource::<report::Report>();
-        // TODO étape 1 : fixer le pas de temps et gérer TimeMode::Stepped.
-        // TODO étape 2 : charger le scénario Rhai et l'exécuter dans un système dédié.
+        app.init_resource::<input::VirtualInput>();
+        if self.stepped || self.scenario.is_some() {
+            time::enable_stepped(app);
+        } else {
+            app.init_resource::<time::TimeMode>();
+        }
+        if let Some(path) = self.scenario.clone() {
+            app.set_runner(move |app| script::run_file(app, &path));
+        }
     }
 }

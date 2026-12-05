@@ -43,6 +43,15 @@ impl Report {
         self.events.push(GameEvent { frame, kind, detail });
     }
 
+    /// Écrit le rapport JSON (crée le dossier si besoin).
+    pub fn write(&self, path: &str) -> std::io::Result<()> {
+        let path = std::path::Path::new(path);
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        std::fs::write(path, serde_json::to_string_pretty(self)?)
+    }
+
     /// Résumé court pour stdout (quelques lignes, lisible par un agent).
     pub fn summary(&self) -> String {
         let status = if self.passed { "PASS" } else { "FAIL" };

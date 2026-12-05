@@ -1,0 +1,25 @@
+//! Temps déterministe : en mode pas-à-pas, chaque `App::update` avance
+//! d'exactement un pas fixe, donc d'un tick de `FixedUpdate`.
+
+use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use std::time::Duration;
+
+/// Durée d'une frame de scénario (60 Hz).
+pub const FRAME: Duration = Duration::from_nanos(16_666_667);
+
+/// Mode d'exécution du temps.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub enum TimeMode {
+    /// Temps normal (jeu joué par un humain).
+    #[default]
+    RealTime,
+    /// Pas-à-pas : le jeu n'avance que sur demande du scénario.
+    Stepped,
+}
+
+pub(crate) fn enable_stepped(app: &mut App) {
+    app.insert_resource(TimeMode::Stepped)
+        .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
+        .insert_resource(Time::<Fixed>::from_duration(FRAME));
+}

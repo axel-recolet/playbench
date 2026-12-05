@@ -1,0 +1,88 @@
+//! Fonctions exposées aux scénarios Rhai (voir docs/api.md).
+
+use crate::input::VirtualInput;
+use crate::script::Shared;
+use crate::world::{Player, PlayerSpawner, SpawnPoint, StandingOn, find_named};
+use bevy::prelude::*;
+use rhai::{Dynamic, Engine, EvalAltResult, Map};
+
+type RhaiResult<T> = Result<T, Box<EvalAltResult>>;
+
+/// Poignée Rhai vers le joueur.
+#[derive(Clone)]
+struct PlayerHandle(Shared);
+
+pub(crate) fn engine(session: &Shared) -> Engine {
+    let mut engine = Engine::new();
+    let s = session.clone();
+    engine.register_fn("step", move |n: i64| step(&s, n));
+    let s = session.clone();
+    engine.register_fn("press", move |action: &str, n: i64| press(&s, action, n));
+    let s = session.clone();
+    engine.register_fn("spawn_player", move |at: &str| spawn_player(&s, at));
+    let s = session.clone();
+    engine.register_fn("assert", move |ok: bool, msg: &str| {
+        s.borrow_mut().report.record(msg, ok);
+    });
+    let s = session.clone();
+    engine.register_type_with_name::<PlayerHandle>("Player");
+    engine.register_fn("player", move || PlayerHandle(s.clone()));
+    engine.register_fn("pos", |p: &mut PlayerHandle| pos(&p.0));
+    engine.register_fn("on_platform", |p: &mut PlayerHandle, name: &str| on_platform(&p.0, name));
+    engine
+}
+
+fn step(s: &Shared, n: i64) {
+    let mut s = s.borrow_mut();
+    for _ in 0..n.max(0) {
+        s.app.update();
+        s.report.frames += 1;
+    }
+}
+
+fn press(s: &Shared, action: &str, n: i64) {
+    set_held(s, |held| held.push(action.into()));
+    step(s, n);
+    set_held(s, |held| held.retain(|a| a != action));
+}
+
+fn set_held(s: &Shared, f: impl FnOnce(&mut Vec<String>)) {
+    let mut s = s.borrow_mut();
+    f(&mut s.app.world_mut().resource_mut::<VirtualInput>().held);
+}
+
+fn spawn_player(s: &Shared, at: &str) -> RhaiResult<()> {
+    let mut s = s.borrow_mut();
+    let world = s.app.world_mut();
+    let point = find_named(world, at)
+        .and_then(|e| world.get::<Transform>(e).filter(|_| world.get::<SpawnPoint>(e).is_some()))
+        .map(|t| t.translation.truncate())
+        .ok_or_else(|| format!("point d'apparition inconnu : {at}"))?;
+    let spawner = world.get_resource::<PlayerSpawner>().ok_or("le jeu n'a pas de PlayerSpawner")?.0;
+    spawner(world, point);
+    Ok(())
+}
+
+fn player_entity(world: &mut World) -> RhaiResult<Entity> {
+    let mut q = world.query_filtered::<Entity, With<Player>>();
+    Ok(q.iter(world).next().ok_or("aucun joueur : appeler spawn_player d'abord")?)
+}
+
+fn pos(s: &Shared) -> RhaiResult<Map> {
+    let mut s = s.borrow_mut();
+    let world = s.app.world_mut();
+    let player = player_entity(world)?;
+    let p = world.get::<Transform>(player).map(|t| t.translation).unwrap_or_default();
+    let mut map = Map::new();
+    map.insert("x".into(), Dynamic::from_float(p.x.into()));
+    map.insert("y".into(), Dynamic::from_float(p.y.into()));
+    Ok(map)
+}
+
+fn on_platform(s: &Shared, name: &str) -> RhaiResult<bool> {
+    let mut s = s.borrow_mut();
+    let world = s.app.world_mut();
+    let player = player_entity(world)?;
+    let on = world.get::<StandingOn>(player).and_then(|o| o.0);
+    Ok(on.and_then(|e| world.get::<Name>(e)).is_some_and(|n| n.as_str() == name))
+}
