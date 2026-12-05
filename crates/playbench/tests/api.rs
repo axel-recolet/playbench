@@ -238,3 +238,12 @@ fn hold_maintient_plusieurs_actions_a_la_fois() {
     assert!(r.passed, "{}", r.summary());
     assert_eq!(r.frames, 5);
 }
+
+#[test]
+fn screenshot_sans_rendu_explique_qu_il_faut_window() {
+    let r = run(r#"step(2); screenshot("shot.png");"#);
+    assert!(!r.passed);
+    let err = r.events.iter().find(|e| e.kind == "script_error").unwrap();
+    assert!(err.detail.contains("--window"), "{}", err.detail);
+    assert_eq!(r.frames, 2);
+}

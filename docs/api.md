@@ -8,7 +8,8 @@ Via MCP : `get_api_docs` renvoie cette page, `run_script(code)` exécute un scé
 dans un nouveau processus du jeu et renvoie le rapport JSON (ou la fin de stderr si
 le jeu plante avant d'écrire le rapport). `snapshot(setup?)` exécute le script
 `setup` (optionnel) puis `snapshot()`, et ne renvoie que le texte de l'état
-(ou le rapport complet si le script échoue).
+(ou le rapport complet si le script échoue). `screenshot(setup?)` fait de même puis
+renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 
 ## Temps
 - `step(frames)` : avance de N frames (60 frames = 1 s), sans entrée.
@@ -61,6 +62,11 @@ le jeu plante avant d'écrire le rapport). `snapshot(setup?)` exécute le script
   ```
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
+
+## Capture d'écran
+- `screenshot(path)` : écrit une image PNG 1280×720 de la scène dans `path`. Nécessite le
+  rendu (`--window`) ; sinon erreur. Le jeu est en pause pendant la capture : aucune
+  frame n'est comptée. Ajoute l'événement `screenshot` (chemin) au rapport.
 
 ## Événements du jeu
 Le jeu signale ses événements ; chacun est ajouté au rapport avec sa frame.

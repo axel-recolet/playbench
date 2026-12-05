@@ -3,9 +3,14 @@
 
 /// Script exécuté : la mise en place de l'agent, puis la capture d'état.
 pub fn script(setup: Option<&str>) -> String {
+    with_setup(setup, "snapshot();")
+}
+
+/// `setup` (optionnel, `;` final facultatif) suivi de l'appel `call`.
+pub fn with_setup(setup: Option<&str>, call: &str) -> String {
     match setup.map(str::trim).filter(|s| !s.is_empty()) {
-        Some(s) => format!("{};\nsnapshot();\n", s.trim_end_matches(';')),
-        None => "snapshot();\n".into(),
+        Some(s) => format!("{};\n{call}\n", s.trim_end_matches(';')),
+        None => format!("{call}\n"),
     }
 }
 

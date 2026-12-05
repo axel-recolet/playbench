@@ -11,3 +11,4 @@ anyhow = { workspace = true }
 rmcp = { version = "3.12", features = ["server", "transport-io", "macros"] }
 tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "io-std", "process"] }
 schemars = "1.2"
+base64 = "0.23"

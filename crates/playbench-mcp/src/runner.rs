@@ -35,21 +35,30 @@ const STDERR_LINES: usize = 20;
 
 /// Lance le jeu sur `code` et renvoie le rapport (ou l'erreur).
 pub async fn run(code: &str) -> anyhow::Result<String> {
+    Ok(run_capture(|_| code.into(), false).await?.0)
+}
+
+/// Comme `run`, mais le script est construit à partir du dossier temporaire
+/// (`make(dir)`), le jeu peut avoir le rendu (`--window`), et l'image
+/// `dir/shot.png` est renvoyée si le script l'a produite.
+pub async fn run_capture(
+    make: impl FnOnce(&std::path::Path) -> String,
+    window: bool,
+) -> anyhow::Result<(String, Option<Vec<u8>>)> {
     let dir = scratch_dir()?;
     let (script, report) = (dir.join("scenario.rhai"), dir.join("report.json"));
-    std::fs::write(&script, code)?;
+    std::fs::write(&script, make(&dir))?;
     let cmd = parse_command(std::env::var("PLAYBENCH_GAME").ok());
-    let output = tokio::process::Command::new(&cmd.program)
-        .args(&cmd.args)
-        .arg("--playbench")
-        .arg(&script)
-        .env("PLAYBENCH_REPORT", &report)
-        .kill_on_drop(true)
-        .output()
-        .await?;
+    let mut command = tokio::process::Command::new(&cmd.program);
+    command.args(&cmd.args).arg("--playbench").arg(&script);
+    if window {
+        command.arg("--window");
+    }
+    let output = command.env("PLAYBENCH_REPORT", &report).kill_on_drop(true).output().await?;
     let text = std::fs::read_to_string(&report).ok();
+    let image = std::fs::read(dir.join(crate::screenshot::FILE)).ok();
     let _ = std::fs::remove_dir_all(&dir);
-    Ok(format_result(text, &String::from_utf8_lossy(&output.stderr)))
+    Ok((format_result(text, &String::from_utf8_lossy(&output.stderr)), image))
 }
 
 /// Dossier temporaire unique pour une exécution.
