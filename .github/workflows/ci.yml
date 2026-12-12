@@ -1,0 +1,50 @@
+# CI minimale : clippy et tests de scénarios (dungeon-keys, orchard), sans fenêtre.
+# Pour rester rapide : un seul job, pas d'incrémental, cache cargo, annulation
+# des exécutions dépassées, et seulement les tests `scenarios` (pas toute la suite).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Dépôt en objets SHA-256 : `actions/checkout` ne les gère pas (il initialise
+      # un dépôt SHA-1, voir actions/checkout#1843). Checkout manuel à la place.
+      - name: Checkout (SHA-256)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "$GITHUB_REF"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Dépendances système de Bevy
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      # Le cache ne dépend que de Cargo.lock et de la toolchain, pas du format
+      # des objets git. Sauvegardé seulement sur main pour ne pas saturer le quota.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests de scénarios
+        run: cargo test -p dungeon-keys -p orchard --test scenarios

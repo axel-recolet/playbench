@@ -107,7 +107,7 @@ auteur pense à tester.
     caractères non carrés) ; PNG pour le rendu
 
 ### Plus tard (outillage)
-- [ ] CI (GitHub Actions) : retirée car trop lente ; dépôt en SHA-256, donc checkout
+- [x] CI minimale (GitHub Actions) : clippy + tests `scenarios`, cache sauvé sur main ; dépôt en SHA-256, donc checkout
   manuel (`actions/checkout` ne le gère pas)
 - [ ] Publier les crates : doc, exemples, `cargo publish`
 
