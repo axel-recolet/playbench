@@ -36,3 +36,15 @@ trois jeux ne pouvaient pas montrer, parce qu'ils ont été écrits ou adaptés 
 (noms partout, sprites de couleur, pas de chargement). Les deux ouvertes (5, 6) touchent
 au cœur : la vue ASCII et le modèle « une frame = un pas » supposent un jeu de profil
 qui démarre tout de suite.
+
+## Playtest à l'aveugle (3 agents, méthode, dépôt caché, ~20 à 35 appels chacun)
+Détail : `docs/playtests/2026-12-12-rpg-externe.md`. Deux vrais bugs du jeu, vérifiés dans le code :
+- **R après un game over ne remet pas l'inventaire à zéro et les plantes ramassées ne
+  reviennent pas** (`cleanup_game_world` ignore `Inventory` et les plantes) : 1 agent sur 3.
+- **Changer de personnage (1–6) garde les PV de l'ancien** ; le nouveau maximum
+  n'arrive qu'après une mort (`switch_character` ne touche pas `Health`) : 1 agent sur 3.
+
+Nouvelles frictions : 12. `explore` s'arrête sur « aucun joueur » quand le jeu retire le
+joueur à sa mort (inutilisable ici, les 3 agents l'ont noté) ; 13. limite de complexité
+Rhai trop basse pour une fonction avec boucle et `if` (2/3) ; 14. chargement de 3 700 à
+17 000 frames selon la charge de la machine (3/3 l'ont pris pour un bug du jeu).
