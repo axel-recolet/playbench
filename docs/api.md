@@ -11,6 +11,10 @@ le jeu plante avant d'écrire le rapport). `snapshot(setup?)` exécute le script
 (ou le rapport complet si le script échoue). `screenshot(setup?)` fait de même puis
 renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 
+Méthode de chasse aux bugs (contournements, ordre, limites, respawn) :
+`docs/methode.md`, envoyée aussi comme instructions du serveur MCP et en tête de
+`get_api_docs`.
+
 ## Temps
 - `step(frames)` : avance de N frames sans entrée. Une frame = un pas fixe du jeu
   (`Time<Fixed>` : 64 Hz par défaut dans Bevy, Dungeon Keys 60 Hz).

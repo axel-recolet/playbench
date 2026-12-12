@@ -99,6 +99,12 @@ auteur pense à tester.
    Breakout : 11 frictions (8 corrigées), un vrai bug trouvé (balle sous la raquette)
 8. [x] Requêtes multi-entités : `entities_with("Comp")`
 
+### 3 bis. Méthode de testeur pour l'agent
+- [x] `docs/methode.md` (instructions MCP + `get_api_docs`) : contourner les prérequis,
+  ordre inattendu, limites, respawn ; recette invariant + `explore` validée sur la porte
+  sautable (`bugs/porte_sautable.patch`, `scenarios/10_explore_lock.rhai`)
+- [ ] Mesurer : rejouer le playtest à l'aveugle (porte sautable) avec la méthode
+
 ### 4. Plus tard, si un scénario en a besoin
 5. [ ] Comparaison de rapports : diff court entre deux exécutions d'un scénario (aucun usage réel pour l'instant)
 
