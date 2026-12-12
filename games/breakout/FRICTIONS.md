@@ -19,12 +19,25 @@ moins de changements possible : les lignes marquées « Playbench » dans `src/m
 Les changements d'API Bevy 0.17 → 0.20 (`bevy::shape`, `FontSize::Px`) et le retrait
 du module `stepping` de l'exemple ne sont pas des frictions Playbench.
 
+## Gameplay ajouté : 3 vies
+
+L'exemple de Bevy n'a pas de défaite (mur en bas). Ajouté, lignes marquées « Gameplay
+ajouté » : pas de mur en bas, `Lives` (3) sur la raquette, une balle sous l'arène coûte
+une vie et repart du centre, plus de balle à 0 vie ; vies affichées après le score.
+Vérifié par `scenarios/03_vies.rhai`.
+
+Effet sur l'exploration : l'aléatoire perd ses 3 vies en quelques secondes et n'atteint
+plus le bug. Le scénario 02 utilise un bot (la raquette suit la balle, décalage
+pseudo-aléatoire à graine fixe) : bug retrouvé sur 5 graines sur 8.
+
 ## Bug trouvé
 
 **La balle passe sous la raquette** (`scenarios/02_bug_balle_sous_raquette.rhai`,
 échoue tant que le bug existe). Quand la raquette, en se déplaçant, heurte la balle par
 le côté, `check_for_collisions` ne réfléchit que la vitesse en x : la balle continue de
-descendre, passe sous la raquette et y reste coincée plus de 100 frames, en zigzag
-entre la raquette et le sol. Trouvé par l'invariant « balle pas enfoncée dans la
-raquette » sous `explore`, sur 7 graines sur 10.
+descendre et passe sous la raquette. Sans défaite, elle y restait coincée plus de 100
+frames ; avec les vies, **elle est perdue** (une vie de moins dans les 70 frames).
+Trouvé par l'invariant « balle pas enfoncée dans la raquette » sous `explore` (7 graines
+sur 10, jeu sans défaite), puis avec le bot (5 graines sur 8, jeu avec vies).
+
 Jouer : `cargo run -p breakout` (flèches gauche/droite). Enregistrer une partie : `cargo run -p breakout -- --record games/breakout/scenarios/rec.rhai`.
