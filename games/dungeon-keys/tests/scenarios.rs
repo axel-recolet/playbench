@@ -64,6 +64,15 @@ fn sans_la_cle_la_porte_reste_fermee_et_bloque() {
 }
 
 #[test]
+fn sans_la_cle_on_ne_saute_pas_par_dessus_la_porte() {
+    let code = r#"spawn_player("room2/key_side"); walk_to("door_north");
+        press("jump", 1); hold(["right"], 60);
+        assert(player().pos().x < 1440.0, "porte sautée sans la clé");"#;
+    let r = run("porte_sautee", code);
+    assert!(r.passed, "{}", r.summary());
+}
+
+#[test]
 fn le_scenario_03_passe() {
     let code = std::fs::read_to_string("../../scenarios/03_crates.rhai").unwrap();
     let r = run("03_crates.rhai", &code);

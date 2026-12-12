@@ -8,7 +8,8 @@ use bevy::prelude::*;
 use playbench::prelude::*;
 
 const KEY_SIZE: Vec2 = Vec2::splat(16.0);
-const DOOR_SIZE: Vec2 = Vec2::new(20.0, 120.0);
+// Plus haute que le saut (~140 px aux pieds) : on ne la franchit pas sans la clé.
+const DOOR_SIZE: Vec2 = Vec2::new(20.0, 180.0);
 
 /// Objet ramassable ; il entre dans l'inventaire sous son `Name`.
 #[derive(Component)]
@@ -46,7 +47,7 @@ fn setup(mut commands: Commands) {
         Door { locked: true },
         Lock("key_red".into()),
         Collider { size: DOOR_SIZE, one_way: false },
-        Transform::from_xyz(1450.0, 60.0, 0.0),
+        Transform::from_xyz(1450.0, 90.0, 0.0),
         Sprite::from_color(Color::srgb(0.5, 0.3, 0.1), DOOR_SIZE),
     ));
 }
