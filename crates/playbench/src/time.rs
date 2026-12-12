@@ -1,12 +1,10 @@
 //! Temps déterministe : en mode pas-à-pas, chaque `App::update` avance
-//! d'exactement un pas fixe, donc d'un tick de `FixedUpdate`.
+//! d'exactement un pas fixe du jeu (`Time<Fixed>`, 64 Hz par défaut dans Bevy),
+//! donc d'un tick de `FixedUpdate`.
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use std::time::Duration;
-
-/// Durée d'une frame de scénario (60 Hz).
-pub const FRAME: Duration = Duration::from_nanos(16_666_667);
 
 /// Mode d'exécution du temps.
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,9 +26,18 @@ impl TimeMode {
     }
 }
 
-/// Un tick fixe par `App::update`, dans le mode donné.
+/// Mode pas-à-pas ou enregistrement ; le pas est fixé par `match_fixed_step`.
 pub(crate) fn enable_stepped(app: &mut App, mode: TimeMode) {
-    app.insert_resource(mode)
-        .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
-        .insert_resource(Time::<Fixed>::from_duration(FRAME));
+    app.insert_resource(mode);
+}
+
+/// Après la construction de l'app (le jeu a pu changer `Time<Fixed>`) : chaque
+/// `App::update` avance d'un pas fixe du jeu, sans le remplacer.
+pub(crate) fn match_fixed_step(app: &mut App) {
+    let world = app.world_mut();
+    if world.get_resource::<TimeMode>().is_none_or(|m| *m == TimeMode::RealTime) {
+        return;
+    }
+    let step = world.get_resource::<Time<Fixed>>().map_or(Duration::from_micros(15_625), |t| t.timestep());
+    world.insert_resource(TimeUpdateStrategy::ManualDuration(step));
 }

@@ -1,5 +1,5 @@
 //! `entity(name)` : position, case et composants observés d'une entité nommée ; `ui_text(name)` : texte
-//! d'un nœud d'UI nommé (voir docs/api.md).
+//! d'un nœud d'UI nommé ; `resource(name)` : ressource observée (voir docs/api.md).
 
 use crate::api::RhaiResult;
 use crate::observe::{get_observed, with_component};
@@ -48,6 +48,10 @@ pub(crate) fn register(engine: &mut Engine, session: &Shared) {
     engine.register_fn("entities_with", move |comp: &str| entities_with(&s, comp));
     let s = session.clone();
     engine.register_fn("ui_text", move |name: &str| ui_text(&s, name));
+    let s = session.clone();
+    engine.register_fn("resource", move |name: &str| -> RhaiResult<Dynamic> {
+        Ok(crate::observe::get_resource(s.borrow().app.world(), name)?)
+    });
 }
 
 fn with_entity<T>(e: &EntityHandle, f: impl FnOnce(&World, Entity) -> Option<T>) -> RhaiResult<T> {

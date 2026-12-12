@@ -81,4 +81,8 @@ impl Plugin for PlaybenchPlugin {
             app.set_runner(move |app| script::run_file(app, &path));
         }
     }
+
+    fn finish(&self, app: &mut App) {
+        time::match_fixed_step(app);
+    }
 }

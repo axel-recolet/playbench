@@ -22,7 +22,9 @@ pub struct GamePlugin;
 
 impl Plugin for GamePlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((actions::plugin, level::plugin, movement::plugin, life::plugin, rooms::plugin, hud::plugin))
+        // Pas fixe du jeu (`physics::DT`), respecté par Playbench.
+        app.insert_resource(Time::<Fixed>::from_seconds(physics::DT.into()))
+            .add_plugins((actions::plugin, level::plugin, movement::plugin, life::plugin, rooms::plugin, hud::plugin))
             .add_plugins((room2::plugin, room3::plugin, room4::plugin, room5::plugin, room6::plugin));
     }
 }

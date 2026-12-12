@@ -21,6 +21,8 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   - replay : `--record` enregistre les actions (`VirtualInput`) à chaque tick → script Rhai
   - côté jeu : `#[derive(Observable)]` (`#[observe(skip)]` pour masquer un champ)
     puis `app.observe::<T>()` pour l'enregistrer ; lisible en Rhai via `.get("T")`.
+    Ressources : `app.observe_resource::<T>()`, lues par `resource("T")`.
+  - une frame de scénario = un pas fixe du jeu (`Time<Fixed>`, 64 Hz par défaut).
 - `crates/playbench-derive` : proc-macro `#[derive(Observable)]`.
 - `crates/playbench-mcp` : serveur MCP (stdio) qui pilote le jeu via un canal local.
   Outils : `run_script`, `get_api_docs`, `snapshot`, `screenshot`.
@@ -94,7 +96,7 @@ auteur pense à tester.
    `Sprite::custom_size` ; repli si le rendu est absent
 7. [x] Brancher Playbench sur un jeu Bevy existant qu'on n'a pas écrit ; noter chaque
    friction du contrat (un seul `Player`, entités nommées, couche d'actions, `Time<Real>`).
-   Breakout : 9 frictions (5 corrigées), un vrai bug trouvé (balle sous la raquette)
+   Breakout : 11 frictions (8 corrigées), un vrai bug trouvé (balle sous la raquette)
 8. [x] Requêtes multi-entités : `entities_with("Comp")`
 
 ### 4. Plus tard, si un scénario en a besoin
