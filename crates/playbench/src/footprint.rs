@@ -1,5 +1,5 @@
 //! Taille à l'écran d'une entité 2D, sans rendu : base × `Transform::scale`.
-//! Base : `Sprite::custom_size`, sinon la taille de l'image, sinon 1 × 1 (sprite de
+//! Base : `Sprite::custom_size`, sinon la case d'atlas, sinon la taille de l'image, sinon 1 × 1 (sprite de
 //! couleur) ; pour un `Mesh2d`, son `Aabb` (calculée par Bevy, ou depuis le mesh).
 
 use bevy::camera::primitives::{Aabb, MeshAabb};
@@ -16,8 +16,13 @@ pub(crate) fn footprint(world: &World, e: Entity) -> Option<Vec2> {
 }
 
 fn sprite_size(world: &World, sprite: &Sprite) -> Vec2 {
+    let cell = || {
+        let atlas = sprite.texture_atlas.as_ref()?;
+        let rect = world.get_resource::<Assets<TextureAtlasLayout>>()?.get(&atlas.layout)?.textures.get(atlas.index)?;
+        Some(rect.size().as_vec2())
+    };
     let image = || world.get_resource::<Assets<Image>>()?.get(&sprite.image).map(|i| i.size().as_vec2());
-    sprite.custom_size.or_else(image).unwrap_or(Vec2::ONE)
+    sprite.custom_size.or_else(cell).or_else(image).unwrap_or(Vec2::ONE)
 }
 
 fn mesh_size(world: &World, e: Entity) -> Option<Vec2> {

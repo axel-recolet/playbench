@@ -33,8 +33,11 @@ Banc de playtest pour agents IA sur des jeux Bevy. L'agent écrit des **scénari
   `games/orchard/scenarios/`.
 - `games/breakout` : exemple officiel de Bevy (non écrit par nous), branché en quelques
   lignes marquées « Playbench » ; frictions et bug trouvé dans `games/breakout/FRICTIONS.md`.
+- `games/rpg-externe` : RPG open source (MIT, 5 400 lignes) non vendu dans le dépôt :
+  `fetch.sh` le récupère et applique `playbench.patch` ; frictions dans `FRICTIONS.md`.
 - Brancher un jeu : `let pb = PlaybenchPlugin::from_args(std::env::args());` puis
-  `app.add_plugins(playbench::default_plugins(pb.headless())).add_plugins(pb)` ; les
+  `app.add_plugins(playbench::default_plugins(pb.headless())).add_plugins(pb)` (jeu qui
+  configure déjà ses plugins : `pb.plugins(DefaultPlugins.set(…))`) ; les
   actions nommées comme des `KeyCode` pressent les touches (pas de couche d'actions).
 - `scenarios/` : scénarios Rhai, qui servent aussi de tests de non-régression (tous
   exécutés par `cargo test`, test `tous_les_scenarios_passent`).

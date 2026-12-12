@@ -1,0 +1,145 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 8dca43f..b168f61 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -4,6 +4,7 @@ version = "0.1.0"
+ edition = "2024"
+ 
+ [dependencies]
++playbench = { path = "../../../crates/playbench" } # Playbench
+ bevy = "0.20"
+ bevy_procedural_tilemaps = "0.5.0"
+ bevy_common_assets = { version = "0.18.0-rc.1", features = ["ron"] }
+@@ -17,3 +18,6 @@ opt-level = 1
+ # Enable a large amount of optimization in the dev profile for dependencies
+ [profile.dev.package."*"]
+ opt-level = 3
++
++# Playbench : projet hors de l'espace de travail du dépôt.
++[workspace]
+diff --git a/src/characters/input.rs b/src/characters/input.rs
+index c72a655..bcbd0a1 100644
+--- a/src/characters/input.rs
++++ b/src/characters/input.rs
+@@ -8,6 +8,7 @@ use super::{
+ };
+ 
+ #[derive(Component)]
++#[require(playbench::world::Player)] // Playbench : le joueur pour `player()`
+ pub struct Player;
+ 
+ fn read_movement_input(input: &ButtonInput<KeyCode>) -> Vec2 {
+diff --git a/src/combat/health.rs b/src/combat/health.rs
+index f224d7e..896edb1 100644
+--- a/src/combat/health.rs
++++ b/src/combat/health.rs
+@@ -1,7 +1,7 @@
+ use bevy::prelude::*;
+ 
+ /// Health component for any damageable entity (player, enemies).
+-#[derive(Component)]
++#[derive(Component, playbench::observe::Observable)] // Playbench
+ pub struct Health {
+     pub current: f32,
+     pub max: f32,
+diff --git a/src/enemy/components.rs b/src/enemy/components.rs
+index d358a24..b847338 100644
+--- a/src/enemy/components.rs
++++ b/src/enemy/components.rs
+@@ -3,7 +3,7 @@ use crate::combat::PowerType;
+ use bevy::prelude::*;
+ 
+ /// Marker component for enemy entities
+-#[derive(Component)]
++#[derive(Component, playbench::observe::Observable)] // Playbench
+ pub struct Enemy;
+ 
+ /// Combat capabilities for enemies
+diff --git a/src/inventory/inventory.rs b/src/inventory/inventory.rs
+index 50a355a..dba0ee5 100644
+--- a/src/inventory/inventory.rs
++++ b/src/inventory/inventory.rs
+@@ -74,3 +74,15 @@ impl Inventory {
+         parts.join(", ")
+     }
+ }
++
++// Playbench : `derive(Observable)` ne gère ni `HashMap` ni les enums ; écrit à la main.
++// `resource("Inventory")` → texte `summary()` (ex. "Herb: 2, Fern: 1" ou "empty").
++impl playbench::observe::Observable for Inventory {
++    const NAME: &'static str = "Inventory";
++    fn observe(&self, _: &World) -> String {
++        format!("Inventory({})", self.summary())
++    }
++    fn dynamic(&self, _: &World) -> playbench::rhai::Dynamic {
++        self.summary().into()
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 556097e..abf8d9a 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -19,13 +19,16 @@ use crate::camera::CameraPlugin;
+ use crate::map::generate::{setup_generator, poll_map_generation};
+ 
+ use crate::state::GameState;
++use playbench::observe::ObserveAppExt; // Playbench
+ 
+ 
+-fn main() {
++// Playbench : renvoyer `AppExit` (code d'erreur si un scénario échoue).
++fn main() -> AppExit {
++    let pb = playbench::PlaybenchPlugin::from_args(std::env::args()); // Playbench
+     App::new()
+         .insert_resource(ClearColor(Color::BLACK)) // Line update alert
+         .add_plugins(
+-            DefaultPlugins
++            pb.plugins(DefaultPlugins // Playbench : sans fenêtre en scénario
+                 .set(AssetPlugin {
+                     file_path: "src/assets".into(),
+                     ..default()
+@@ -38,7 +41,7 @@ fn main() {
+                     }),
+                     ..default()
+                 })
+-                .set(ImagePlugin::default_nearest()),
++                .set(ImagePlugin::default_nearest())), // Playbench
+         )
+         .add_plugins(state::StatePlugin)
+         .add_plugins(CameraPlugin) // Add this line
+@@ -50,5 +53,9 @@ fn main() {
+         .add_plugins(particles::ParticlesPlugin)
+         .add_systems(Startup, setup_generator) // Line update alert - remove setup_camera here
+         .add_systems(Update, poll_map_generation.run_if(in_state(GameState::Loading)))
+-        .run();
++        .add_plugins(pb) // Playbench
++        .observe::<combat::Health>() // Playbench
++        .observe::<enemy::Enemy>() // Playbench
++        .observe_resource::<inventory::Inventory>() // Playbench
++        .run()
+ }
+\ No newline at end of file
+diff --git a/src/map/generate.rs b/src/map/generate.rs
+index 2f9ae4f..cafb761 100644
+--- a/src/map/generate.rs
++++ b/src/map/generate.rs
+@@ -55,6 +55,9 @@ struct ChunkResult {
+     chunk_y: u32,
+ }
+ 
++/// Playbench : graines successives des générations de chunks (tâche séquentielle).
++static NEXT_SEED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
++
+ pub fn setup_generator(
+     mut commands: Commands,
+     asset_server: Res<AssetServer>,
+@@ -313,7 +316,8 @@ fn try_generate_chunk(
+     let gen_builder = GeneratorBuilder::new()
+         .with_shared_rules(rules.clone())
+         .with_grid(grid.clone())
+-        .with_rng(RngMode::RandomSeed)
++        // Playbench : graine fixe par tentative (carte identique d'une exécution à l'autre).
++        .with_rng(RngMode::Seeded(NEXT_SEED.fetch_add(1, std::sync::atomic::Ordering::Relaxed)))
+         .with_node_heuristic(NodeSelectionHeuristic::MinimumRemainingValue)
+         .with_model_heuristic(ModelSelectionHeuristic::WeightedProbability)
+         .with_border_zones(border_zones);

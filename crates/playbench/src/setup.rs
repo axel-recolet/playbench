@@ -11,7 +11,13 @@ use bevy::window::ExitCondition;
 /// `DefaultPlugins`, ou en mode sans fenêtre : pas de fenêtre, pas de GPU, et les
 /// journaux dus à l'absence de rendu masqués. Les assets, sons, UI restent chargés.
 pub fn default_plugins(headless: bool) -> PluginGroupBuilder {
-    let plugins = DefaultPlugins.build();
+    adapt(DefaultPlugins.build(), headless)
+}
+
+/// Comme `default_plugins`, mais sur les plugins déjà configurés par le jeu
+/// (fenêtre, assets…) : en mode sans fenêtre, écrase fenêtre, rendu et journaux.
+pub fn adapt(plugins: impl PluginGroup, headless: bool) -> PluginGroupBuilder {
+    let plugins = plugins.build();
     if !headless {
         return plugins;
     }
@@ -30,6 +36,11 @@ impl PlaybenchPlugin {
         let args: Vec<String> = args.into_iter().collect();
         let value = |flag: &str| args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).map(Into::into);
         Self { scenario: value("--playbench"), record: value("--record"), window: args.iter().any(|a| a == "--window"), ..default() }
+    }
+
+    /// Les plugins du jeu (`DefaultPlugins.set(…)`), sans fenêtre en scénario.
+    pub fn plugins(&self, plugins: impl PluginGroup) -> PluginGroupBuilder {
+        adapt(plugins, self.headless())
     }
 
     /// Vrai en scénario sans `--window` : à passer à `default_plugins`.
