@@ -81,8 +81,8 @@ auteur pense à tester.
 3. [x] Critère de validation : l'exploration retrouve seule les 4 bugs de Dungeon Keys
    (patchs dans `games/dungeon-keys/bugs/`) : trous et chute infinie (invariant « au-dessus
    du vide »), joueur coincé (« aucune nouvelle zone », 8/8 graines), caisse hors salle
-   (invariant `entities_with("Crate")`, 6/6 graines, segments de 120 frames). Faux
-   positif restant : la fin du niveau est signalée « bloqué ».
+   (invariant `entities_with("Crate")`, 6/6 graines, segments de 120 frames). Fin du
+   niveau : option `goal` d'`explore` (sinon signalée « bloqué ») ; `scenarios/09_explore_goal.rhai`.
 
 ### 2. Des tests de non-régression qui survivent aux changements
 4. [x] Replays : servent à reproduire un bug, pas de test de non-régression ; ne plus

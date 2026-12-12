@@ -123,7 +123,8 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
   - violation d'invariant ;
   - joueur bloqué : aucune nouvelle case de 32 unités visitée depuis `stall` frames
     (immobile ou tournant en rond ; une mort relance le compteur). Peut aussi signaler
-    la fin du niveau ou un passage trop dur pour du hasard : regarder `fail_view` ;
+    un passage trop dur pour du hasard : regarder `fail_view` ; pour la fin du
+    niveau, déclarer un `goal` ;
   - morts en boucle : `deaths` morts séparées de moins de 15 frames.
   Un problème est rapporté comme assertion ratée (avec `fail_view`) et un événement
   `"replay"` contient le script `hold(...)` qui le reproduit, à coller après le setup
@@ -132,8 +133,9 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
   ex. `#{ right: 3, jump: 2, left: 1 }` ; chaque segment maintient 1 ou 2 actions
   pendant 1 à `segment` frames, défaut 120 ; des segments longs poussent les objets),
   `stall` (défaut 1200, 0 = ignorer), `deaths` (défaut 3,
-  0 = ignorer).
-  Renvoie `#{ frames, found, replay }`.
+  0 = ignorer), `goal` (closure vérifiée après chaque frame : vraie, l'exploration
+  s'arrête sans problème, ex. `|| last_event("victory") == "lever"`).
+  Renvoie `#{ frames, found, reached, replay }` (`reached` : `goal` atteint).
   Ex. : `assert(!explore(#{ seed: 1, frames: 1800, actions: #{ right: 3, jump: 2 } }).found, "rien trouvé");`
 
 ## Replay

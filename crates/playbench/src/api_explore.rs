@@ -5,7 +5,7 @@ use crate::api::{RhaiResult, player_entity, set_held, step};
 use crate::explore::{DeathLoop, Progress, Rng, Segment, pick, replay_script};
 use crate::script::Shared;
 use bevy::prelude::*;
-use rhai::{Dynamic, Engine, Map};
+use rhai::{Dynamic, Engine, FnPtr, Map};
 
 /// Paramètres lus dans la map Rhai.
 struct Opts {
@@ -15,6 +15,8 @@ struct Opts {
     stall: u64,
     segment: u64,
     deaths: u64,
+    /// But optionnel (ex. fin du niveau) : l'atteindre arrête l'exploration sans problème.
+    goal: Option<FnPtr>,
 }
 
 pub(crate) fn register(engine: &mut Engine, session: &Shared) {
@@ -36,7 +38,9 @@ fn parse(opts: &Map) -> RhaiResult<Opts> {
         return Err("explore : au moins une action de poids > 0".into());
     }
     let (seed, frames) = (int(opts, "seed", 0)?, int(opts, "frames", 3600)?);
-    Ok(Opts { seed, frames, weights, stall: int(opts, "stall", 1200)?, segment: int(opts, "segment", 120)?, deaths: int(opts, "deaths", 3)? })
+    let goal = opts.get("goal").map(|g| g.clone().try_cast::<FnPtr>().ok_or("explore : goal doit être une closure, ex. || cond")).transpose()?;
+    let (stall, segment, deaths) = (int(opts, "stall", 1200)?, int(opts, "segment", 120)?, int(opts, "deaths", 3)?);
+    Ok(Opts { seed, frames, weights, stall, segment, deaths, goal })
 }
 
 /// État observé après une frame : position, échecs et morts cumulés.
@@ -54,21 +58,31 @@ fn explore(s: &Shared, opts: &Map) -> RhaiResult<Map> {
     let (pos, failed0, deaths0) = observe(s)?;
     let mut watch = Watch { progress: Progress::new(pos, 0, o.stall), deaths: DeathLoop::new(o.deaths), seen: deaths0 };
     let (mut rng, mut done, mut segments) = (Rng::new(o.seed), 0, Vec::<Segment>::new());
-    let mut problem = None;
-    while done < o.frames && problem.is_none() {
+    let (mut problem, mut reached) = (None, false);
+    while done < o.frames && problem.is_none() && !reached {
         let seg = pick(&mut rng, &o.weights, o.segment);
         let mut played = Segment { actions: seg.actions.clone(), frames: 0 };
         set_held(s, |h| h.extend(seg.actions.iter().cloned()));
-        while played.frames < seg.frames.min(o.frames - done) && problem.is_none() {
+        while played.frames < seg.frames.min(o.frames - done) && problem.is_none() && !reached {
             step(s, 1);
             (played.frames, done) = (played.frames + 1, done + 1);
             let (pos, failed, deaths) = observe(s)?;
             problem = watch.detect(&o, pos, done, failed > failed0, deaths);
+            reached = problem.is_none() && goal_reached(s, &o)?;
         }
         set_held(s, |h| h.retain(|a| !seg.actions.contains(a)));
         segments.push(played);
     }
-    Ok(finish(s, &o, problem, done, &segments))
+    let mut res = finish(s, &o, problem, done, &segments);
+    res.insert("reached".into(), Dynamic::from_bool(reached));
+    Ok(res)
+}
+
+/// Vrai si le but est atteint (appel sans emprunt de la session en cours).
+fn goal_reached(s: &Shared, o: &Opts) -> RhaiResult<bool> {
+    let Some(goal) = &o.goal else { return Ok(false) };
+    let Some((engine, ast)) = s.borrow().runtime.clone() else { return Ok(false) };
+    goal.call::<bool>(&engine, &ast, ()).map_err(|e| format!("explore : goal : {e}").into())
 }
 
 /// Détecteurs de l'exploration.
