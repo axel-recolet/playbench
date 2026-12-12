@@ -68,6 +68,7 @@ impl Plugin for PlaybenchPlugin {
         app.init_resource::<input::VirtualInput>().add_message::<world::GameEvent>();
         observe::ObserveAppExt::observe::<world::Player>(app);
         observe::ObserveAppExt::observe::<world::Cell>(app);
+        observe::ObserveAppExt::observe::<world::SpawnPoint>(app);
         if let Some(path) = self.record.clone() {
             time::enable_stepped(app, time::TimeMode::Recording);
             recorder::plugin(app, path);

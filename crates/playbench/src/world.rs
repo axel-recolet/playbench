@@ -23,7 +23,7 @@ pub struct GameEvent {
 }
 
 /// Point d'apparition, désigné par son `Name` (ex. `"room1/start"`).
-#[derive(Component, Default, Debug)]
+#[derive(Component, Default, Debug, Observable)]
 pub struct SpawnPoint;
 
 /// Fonction du jeu qui fait apparaître le joueur à une position.

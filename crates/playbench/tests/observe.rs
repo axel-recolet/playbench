@@ -53,8 +53,41 @@ fn snapshot_liste_les_entites_observees_triees_par_nom() {
     let (mut app, _) = world();
     assert_eq!(
         snapshot(app.world_mut()),
-        "hero pos=(10,20.5) Hero Stats{hp=3 speed=1.5} Target(B (0.25,-1) true)"
+        "B pos=(1,2)\nhero pos=(10,20.5) Hero Stats{hp=3 speed=1.5} Target(B (0.25,-1) true)"
     );
+}
+
+#[test]
+fn snapshot_montre_les_entites_nommees_placees_sans_composant_observe() {
+    // Clés, piques, décor nommé : l'agent doit les voir sans annotation du jeu.
+    let (mut app, _) = world();
+    let snap = snapshot(app.world_mut());
+    assert!(snap.lines().any(|l| l == "B pos=(1,2)"), "{snap}");
+    assert!(!snap.contains("decor"), "sans Transform, pas de ligne : {snap}");
+}
+
+#[test]
+fn snapshot_marque_les_points_d_apparition() {
+    let (mut app, _) = world();
+    app.world_mut().spawn((Name::new("room/start"), SpawnPoint, Transform::from_xyz(5.0, 0.0, 0.0)));
+    let snap = snapshot(app.world_mut());
+    assert!(snap.lines().any(|l| l == "room/start pos=(5,0) SpawnPoint"), "{snap}");
+}
+
+#[test]
+fn print_et_debug_vont_dans_le_rapport() {
+    let (app, _) = world();
+    let r = run_script(app, "t", r#"print("bonjour"); debug(42);"#);
+    let prints: Vec<&str> = r.events.iter().filter(|e| e.kind == "print").map(|e| e.detail.as_str()).collect();
+    assert_eq!(prints, ["bonjour", "42"]);
+}
+
+#[test]
+fn un_print_trop_long_est_tronque() {
+    let (app, _) = world();
+    let r = run_script(app, "t", r#"let s = ""; for i in 0..1000 { s += "x"; } print(s);"#);
+    let e = r.events.iter().find(|e| e.kind == "print").unwrap();
+    assert!(e.detail.chars().count() <= 301 && e.detail.ends_with('…'), "{}", e.detail.len());
 }
 
 #[test]

@@ -43,7 +43,8 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 
 ## Monde
 - `spawn_player(spawn_point)` : fait apparaître le joueur au point nommé
-  (ex. `"room1/start"`). Erreur si le point n'existe pas.
+  (ex. `"room1/start"`). Erreur si le point n'existe pas. Les points disponibles
+  sont les lignes `SpawnPoint` de `snapshot()`.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` / `entity(name)` → `.get(comp)` : valeur du composant observable `comp`
   (son nom de type, tel qu'affiché par `snapshot()`), `()` s'il est absent de l'entité.
@@ -67,12 +68,16 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   Erreur si le nœud n'existe pas ou n'a pas de texte.
 
 ## État sémantique
-- `snapshot()` : texte compact, une ligne par entité nommée portant un composant
-  observable, triées par nom. Renvoyé au script et ajouté au rapport (événement `snapshot`).
+- `snapshot()` : texte compact, une ligne par entité nommée placée (`Transform`) ou
+  portant un composant observable, triées par nom. Une entité sans composant observé
+  (clé, piques, décor nommé) s'affiche avec sa seule position ; un point d'apparition
+  porte `SpawnPoint`. Renvoyé au script et ajouté au rapport (événement `snapshot`).
   Exemple :
   ```
   B pos=(200,100) Collider{size=(160,20) one_way=true}
   ground pos=(0,-10) Collider{size=(2000,20) one_way=false}
+  key_red pos=(1500,40)
+  room1/start pos=(0,16) SpawnPoint
   player pos=(200,126) Player Velocity((0,0)) StandingOn(B)
   ```
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
@@ -122,6 +127,12 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
   `fail_view`) ; l'invariant est ensuite désactivé. Une erreur dans `cond` compte
   comme violation (message dans `detail`) : déclarer après `spawn_player`.
   Ex. : `invariant("au-dessus du vide", || player().pos().y > -250.0);`
+  Idées d'invariants qu'un humain vérifie sans y penser : rester au-dessus du vide,
+  objets dans leur zone (`entities_with`), et **progression** : on ne dépasse pas un
+  verrou sans son objet, ex.
+  `invariant("pas de porte sans clé", || player().pos().x < entity("door").pos().x || player().get("Inventory").contains("key"));`
+- `print(x)` / `debug(x)` : ajoute un événement `print` au rapport (tronqué à 300
+  caractères) ; c'est le canal de sortie libre du script, y compris via MCP.
 
 ## Exploration
 - `explore(opts)` : joue des entrées aléatoires **déterministes** (même graine, même
@@ -142,6 +153,8 @@ réapparition), `checkpoint`, `room_enter` (salle), `victory` (levier).
   0 = ignorer), `goal` (closure vérifiée après chaque frame : vraie, l'exploration
   s'arrête sans problème, ex. `|| last_event("victory") == "lever"`).
   Renvoie `#{ frames, found, reached, replay }` (`reached` : `goal` atteint).
+  L'exploration part de l'état courant : `spawn_player("point")` (ou une mise en place)
+  avant `explore` la concentre sur une zone.
   Ex. : `assert(!explore(#{ seed: 1, frames: 1800, actions: #{ right: 3, jump: 2 } }).found, "rien trouvé");`
 
 ## Replay
@@ -169,7 +182,7 @@ hold(["jump", "right"], 2);
 ## Rapport
 - JSON dans `target/playbench/report.json` (ou `$PLAYBENCH_REPORT`) : `scenario`, `passed`, `frames`,
   `assertions[]` (`frame`, `expr` = message, `ok`), `events[]` (`frame`, `kind`, `detail` :
-  événements du jeu, `script_error`, `snapshot`, `screenshot`). JSON compact, champs vides omis.
+  événements du jeu, `script_error`, `snapshot`, `screenshot`, `print`). JSON compact, champs vides omis.
   Événements identiques consécutifs regroupés : `count` (répétitions) et `last_frame`.
   Au plus 100 événements : les plus anciens sont retirés et comptés dans `events_dropped`.
 - stdout : `PASS|FAIL scénario (N frames, ok/total assertions)` + une ligne par échec ;
