@@ -1,0 +1,62 @@
+diff --git a/games/dungeon-keys/src/life.rs b/games/dungeon-keys/src/life.rs
+index 7c96723..ea99323 100644
+--- a/games/dungeon-keys/src/life.rs
++++ b/games/dungeon-keys/src/life.rs
+@@ -64,7 +64,7 @@ type Living<'w, 's> = Query<
+     With<Player>,
+ >;
+ 
+-fn die_and_respawn(
++pub fn die_and_respawn(
+     mut commands: Commands,
+     hazards: Query<(&Name, &Transform, &Hazard), Without<Player>>,
+     mut players: Living,
+diff --git a/games/dungeon-keys/src/room2.rs b/games/dungeon-keys/src/room2.rs
+index 2a2ff4a..8297624 100644
+--- a/games/dungeon-keys/src/room2.rs
++++ b/games/dungeon-keys/src/room2.rs
+@@ -27,7 +27,7 @@ pub struct Lock(pub String);
+ 
+ pub fn plugin(app: &mut App) {
+     app.observe::<Door>().add_systems(Startup, setup)
+-        .add_systems(FixedUpdate, (pick_up_keys, open_doors).after(move_player));
++        .add_systems(FixedUpdate, ((pick_up_keys, open_doors).after(move_player), relock_on_respawn.after(crate::life::die_and_respawn)));
+ }
+ 
+ fn setup(mut commands: Commands) {
+@@ -76,16 +76,33 @@ fn pick_up_keys(
+ fn open_doors(
+     mut commands: Commands,
+     mut doors: Query<(Entity, &mut Door, &Lock, &Transform, &mut Sprite)>,
+-    players: Query<(&Transform, &Inventory), With<Player>>,
++    mut players: Query<(&Transform, &mut Inventory), With<Player>>,
+ ) {
+-    for (pt, inv) in &players {
++    for (pt, mut inv) in &mut players {
+         for (e, mut door, lock, dt, mut sprite) in &mut doors {
+             let touching = body(pt, PLAYER_SIZE).touches(&body(dt, DOOR_SIZE), 1.0);
+             if door.locked && touching && inv.0.contains(&lock.0) {
+                 door.locked = false;
+                 sprite.color = sprite.color.with_alpha(0.3);
+                 commands.entity(e).remove::<Collider>();
++                inv.0.retain(|k| k != &lock.0);
+             }
+         }
+     }
+ }
++
++/// Après une mort, les portes se referment (la salle est remise à zéro).
++fn relock_on_respawn(
++    mut commands: Commands,
++    mut events: MessageReader<GameEvent>,
++    mut doors: Query<(Entity, &mut Door, &mut Sprite)>,
++) {
++    if !events.read().any(|e| e.kind == "respawn") {
++        return;
++    }
++    for (e, mut door, mut sprite) in &mut doors {
++        door.locked = true;
++        sprite.color = sprite.color.with_alpha(1.0);
++        commands.entity(e).insert(Collider { size: DOOR_SIZE, one_way: false });
++    }
++}
