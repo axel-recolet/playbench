@@ -106,3 +106,13 @@ fn l_option_segment_borne_la_duree_des_segments() {
     assert!(longest(3) <= 3);
     assert!(longest(200) > 30, "segments plus longs que le défaut");
 }
+
+#[test]
+fn atteindre_le_but_arrete_l_exploration_sans_signaler_de_blocage() {
+    // x = 20 est la fin du niveau : sans but, ce serait un blocage.
+    let r = run(r#"spawn_player("start");
+        let res = explore(#{ seed: 1, frames: 500, actions: #{ right: 1 }, stall: 60, goal: || player().pos().x >= 20.0 });
+        assert(res.reached && !res.found, "but atteint, rien signalé");"#);
+    assert!(r.passed, "{}", r.summary());
+    assert!(r.frames < 60, "arrêt dès le but atteint, frame {}", r.frames);
+}
