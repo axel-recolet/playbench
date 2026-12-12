@@ -8,7 +8,7 @@ use std::path::PathBuf;
 
 pub mod actions;
 
-/// Déplacement par tick fixe (120 px/s à 60 Hz).
+/// Déplacement par tick fixe (pas fixe de Bevy : 64 Hz).
 const SPEED: f32 = 2.0;
 /// Demi-côté du verger : le joueur reste dans [-HALF, HALF]².
 const HALF: f32 = 300.0;

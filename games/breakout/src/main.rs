@@ -55,7 +55,8 @@ const WALL_COLOR: Color = Color::srgb(0.8, 0.8, 0.8);
 const TEXT_COLOR: Color = Color::srgb(0.5, 0.5, 1.0);
 const SCORE_COLOR: Color = Color::srgb(1.0, 0.5, 0.5);
 
-fn main() {
+// Playbench : renvoyer `AppExit` pour que l'échec d'un scénario donne un code d'erreur.
+fn main() -> AppExit {
     // Playbench : options de la ligne de commande, plugins sans fenêtre en scénario.
     let playbench = playbench::PlaybenchPlugin::from_args(std::env::args());
     App::new()
@@ -65,6 +66,7 @@ fn main() {
         .observe::<Brick>()
         .observe::<Velocity>()
         .observe::<Lives>()
+        .observe_resource::<Score>()
         .insert_resource(Score(0))
         .insert_resource(ClearColor(BACKGROUND_COLOR))
         .add_systems(Startup, setup)
@@ -78,7 +80,7 @@ fn main() {
         )
         .add_systems(Update, update_scoreboard)
         .add_observer(play_collision_sound)
-        .run();
+        .run()
 }
 
 // Playbench : la raquette est le joueur.
@@ -173,7 +175,8 @@ impl Wall {
 struct Lives(u32);
 
 // This resource tracks the game's score
-#[derive(Resource, Deref, DerefMut)]
+// Playbench : `derive(Observable)` + `observe_resource` rendent le score lisible.
+#[derive(Resource, Deref, DerefMut, playbench::observe::Observable)]
 struct Score(usize);
 
 #[derive(Component)]

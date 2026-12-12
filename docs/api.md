@@ -12,7 +12,8 @@ le jeu plante avant d'écrire le rapport). `snapshot(setup?)` exécute le script
 renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
 
 ## Temps
-- `step(frames)` : avance de N frames (60 frames = 1 s), sans entrée.
+- `step(frames)` : avance de N frames sans entrée. Une frame = un pas fixe du jeu
+  (`Time<Fixed>` : 64 Hz par défaut dans Bevy, Dungeon Keys 60 Hz).
 - `wait_until(cond, max)` : avance frame par frame jusqu'à ce que la closure `cond`
   renvoie vrai (testée avant chaque frame) ; renvoie le nombre de frames attendues
   (0 si déjà vraie). Erreur si elle est encore fausse après `max` frames.
@@ -76,6 +77,11 @@ renvoie une image PNG 1280×720 (jeu lancé avec `--window`, GPU requis).
   ```
   Nombres arrondis à 2 décimales ; une entité référencée s'affiche par son nom ;
   une liste s'affiche `[a,b]` (ex. `Inventory([key_red])`).
+
+- `resource(name)` : valeur de la ressource `name`, enregistrée côté jeu par
+  `#[derive(Resource, Observable)]` puis `app.observe_resource::<T>()` ; même forme que
+  `get` (ex. `resource("Score") == 3` pour `struct Score(usize)`). `()` si la ressource
+  est absente, erreur si elle n'est pas observée.
 
 ## Vue ASCII
 - `ascii(cols, rows)` : vue texte de la scène centrée sur le joueur, `cols` × `rows`

@@ -124,6 +124,8 @@ pub struct Observers(Vec<Observer>);
 /// `app.observe::<T>()` : rend le composant `T` visible dans `snapshot`.
 pub trait ObserveAppExt {
     fn observe<T: Component + Observable>(&mut self) -> &mut Self;
+    /// Rend la ressource `T` lisible par `resource(nom)` (Rhai).
+    fn observe_resource<T: Resource + Observable>(&mut self) -> &mut Self;
 }
 
 impl ObserveAppExt for App {
@@ -136,6 +138,32 @@ impl ObserveAppExt for App {
         self.world_mut().get_resource_or_init::<Observers>().0.push(o);
         self
     }
+
+    fn observe_resource<T: Resource + Observable>(&mut self) -> &mut Self {
+        let o = ResourceObserver { name: T::NAME, dynamic: |w| w.get_resource::<T>().map(|r| r.dynamic(w)) };
+        self.world_mut().get_resource_or_init::<ResourceObservers>().0.push(o);
+        self
+    }
+}
+
+/// Ressource observable enregistrée : son nom et sa valeur Rhai.
+#[derive(Clone, Copy)]
+struct ResourceObserver {
+    name: &'static str,
+    dynamic: fn(&World) -> Option<Dynamic>,
+}
+
+/// Ressources observables enregistrées.
+#[derive(Resource, Default)]
+pub struct ResourceObservers(Vec<ResourceObserver>);
+
+/// Valeur de la ressource observée `name` (`()` si elle est absente du monde).
+/// Erreur si aucune ressource observée ne porte ce nom.
+pub fn get_resource(world: &World, name: &str) -> Result<Dynamic, String> {
+    let all = world.get_resource::<ResourceObservers>().map(|o| o.0.clone()).unwrap_or_default();
+    let o = all.into_iter().find(|o| o.name == name);
+    let o = o.ok_or_else(|| format!("ressource non observée : {name}"))?;
+    Ok((o.dynamic)(world).unwrap_or(Dynamic::UNIT))
 }
 
 fn observers(world: &World) -> Vec<Observer> {
