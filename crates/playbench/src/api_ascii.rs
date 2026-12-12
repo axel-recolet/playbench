@@ -51,7 +51,8 @@ fn view_text(world: &mut World, cols: i64, rows: i64) -> RhaiResult<String> {
 }
 
 /// Sprites et meshes 2D : `#` pour les grands ou anonymes (sols, murs), première
-/// lettre du nom (à défaut, du premier composant observé) pour les petits, `@` pour
+/// lettre du nom pour les petits (à défaut, du premier composant observé, quelle que
+/// soit la taille), `@` pour
 /// le joueur ; dessinés dans cet ordre.
 fn glyphs(world: &mut World) -> (Vec<Glyph>, Vec<(char, String)>) {
     let mut q = world.query_filtered::<(Entity, &Transform, Option<&Name>, Has<Player>), Or<(With<Sprite>, With<Mesh2d>)>>();
@@ -60,8 +61,9 @@ fn glyphs(world: &mut World) -> (Vec<Glyph>, Vec<(char, String)>) {
     for (e, t, name, is_player) in q.iter(world) {
         let Some(size) = footprint(world, e) else { continue };
         let center = t.translation.truncate();
-        let label = name.map(|n| n.as_str().to_owned()).or_else(|| observed_label(world, e));
-        let label = label.filter(|_| size.max_element() <= 2.0 * CELL);
+        // Un nom ne compte que pour une petite entité ; un composant observé, toujours.
+        let named = name.map(|n| n.as_str().to_owned()).filter(|_| size.max_element() <= 2.0 * CELL);
+        let label = named.or_else(|| observed_label(world, e));
         let letter = label.as_deref().and_then(initial);
         match (is_player, letter) {
             (true, _) => player.push(Glyph { ch: '@', center, size }),

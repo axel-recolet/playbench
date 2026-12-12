@@ -41,3 +41,17 @@ fn sans_gpu_pas_de_capture_au_premier_echec() {
     let r = run_script(app, "t.rhai", r#"assert(false, "échec");"#);
     assert!(!r.events.iter().any(|e| e.kind.starts_with("screenshot")), "{:?}", r.events);
 }
+
+#[test]
+fn plugins_du_jeu_gardent_leur_fenetre_mais_passent_sans_fenetre() {
+    // Un jeu existant configure souvent sa fenêtre : Playbench doit l'écraser en scénario.
+    let window = bevy::window::WindowPlugin { primary_window: Some(Window::default()), ..default() };
+    let pb = PlaybenchPlugin::from_args(args(&["jeu", "--playbench", "s.rhai"]));
+    let mut app = App::new();
+    app.add_plugins((pb.plugins(DefaultPlugins.set(window)), PlaybenchPlugin::stepped()));
+    app.add_systems(Startup, |mut c: Commands| {
+        c.spawn((Player, Transform::default()));
+    });
+    let r = run_script(app, "t.rhai", r#"step(5); assert(player().pos().x == 0.0, "ok");"#);
+    assert!(r.passed, "{}", r.summary());
+}

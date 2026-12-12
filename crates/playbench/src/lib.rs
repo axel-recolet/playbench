@@ -29,7 +29,7 @@ pub mod time;
 pub mod world;
 
 pub use script::run_script;
-pub use setup::default_plugins;
+pub use setup::{adapt, default_plugins};
 /// Réexporté pour le code généré par `#[derive(Observable)]`.
 pub use rhai;
 

@@ -25,7 +25,8 @@ Méthode de chasse aux bugs (contournements, ordre, limites, respawn) :
 
 ## Entrées
 - `press(action, frames)` : maintient une action pendant N frames, **en avançant
-  le temps** de N frames, puis la relâche. Actions : `"left"`, `"right"`, `"jump"`, `"interact"` (actionner un levier au contact).
+  le temps** de N frames, puis la relâche. Actions : celles du jeu (Dungeon Keys :
+  `"left"`, `"right"`, `"jump"`, `"interact"`), sinon des touches (voir plus bas).
 - `hold(actions, frames)` : comme `press`, mais maintient plusieurs actions à la fois
   (ex. `hold(["right", "jump"], 3)`).
 - Jeux qui lisent le clavier directement (`ButtonInput<KeyCode>`) : une action nommée
@@ -77,7 +78,9 @@ Méthode de chasse aux bugs (contournements, ordre, limites, respawn) :
 - `snapshot()` : texte compact, une ligne par entité nommée placée (`Transform`) ou
   portant un composant observable, triées par nom. Une entité sans composant observé
   (clé, piques, décor nommé) s'affiche avec sa seule position ; un point d'apparition
-  porte `SpawnPoint`. Renvoyé au script et ajouté au rapport (événement `snapshot`).
+  porte `SpawnPoint`. Une entité sans nom s'appelle `player` (le joueur) ou `#index`
+  (ex. `#1203`, ennemi sans nom ; l'index peut changer d'une exécution à l'autre).
+  Renvoyé au script et ajouté au rapport (événement `snapshot`).
   Exemple :
   ```
   B pos=(200,100) Collider{size=(160,20) one_way=true}
@@ -98,10 +101,11 @@ Méthode de chasse aux bugs (contournements, ordre, limites, respawn) :
 - `ascii(cols, rows)` : vue texte de la scène centrée sur le joueur, `cols` × `rows`
   caractères, 1 caractère = 16 px, ligne du haut = y le plus grand. Sans rendu ni fenêtre.
   Sprites et meshes 2D sont dessinés, à leur taille × `Transform::scale` (taille :
-  `custom_size`, sinon l'image, sinon 1 × 1 pour un sprite de couleur ; `Aabb` pour un
-  `Mesh2d`) : `@` le joueur, la première lettre du nom (dernier segment après `/`) pour
-  les petites entités (≤ 32 px) — à défaut de nom, celle du premier composant observé
-  (`b=Ball`) —, `#` pour les grandes ou anonymes (sols, murs). Une légende suit la grille
+  `custom_size`, sinon la case d'atlas, sinon l'image, sinon 1 × 1 pour un sprite de
+  couleur ; `Aabb` pour un `Mesh2d`) : `@` le joueur, la première lettre du nom (dernier
+  segment après `/`) pour les petites entités (≤ 32 px) — à défaut de nom, celle du
+  premier composant observé (`b=Ball`), quelle que soit la taille —, `#` pour les
+  grandes ou anonymes (sols, murs). Une légende suit la grille
   (ex. `e=enemy k=key_red`). Renvoyée au script et ajoutée au rapport (événement `ascii`).
   Pseudo-vidéo : alterner déplacements et vues, ex.
   `for i in 0..5 { hold(["right"], 20); ascii(40, 8); }`.

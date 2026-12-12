@@ -144,3 +144,18 @@ fn get_composant_non_observe_est_une_erreur() {
     let err = r.events.iter().find(|e| e.kind == "script_error").expect("erreur attendue");
     assert!(err.detail.contains("Inconnu"), "{}", err.detail);
 }
+
+#[test]
+fn snapshot_montre_les_entites_sans_nom_portant_un_composant_observe() {
+    // Jeu tiers (RPG externe) : ennemis et joueur sans `Name`, snapshot vide sinon.
+    let (mut app, _) = world();
+    let w = app.world_mut();
+    let e = w.spawn((Stats { hp: 1, speed: 0.0, _secret: 0 }, Transform::from_xyz(3.0, 4.0, 0.0))).id();
+    w.spawn((Player, Transform::from_xyz(7.0, 8.0, 0.0)));
+    w.spawn(Transform::default()); // décor anonyme : pas de ligne
+    let snap = snapshot(app.world_mut());
+    let line = format!("#{} pos=(3,4) Stats{{hp=1 speed=0}}", e.index());
+    assert!(snap.lines().any(|l| l == line), "{snap}");
+    assert!(snap.lines().any(|l| l.starts_with("player pos=(7,8)")), "{snap}");
+    assert_eq!(snap.lines().count(), 4, "{snap}");
+}

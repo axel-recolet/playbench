@@ -201,23 +201,30 @@ pub fn all_observed(world: &World, e: Entity) -> Vec<(&'static str, Dynamic)> {
 
 /// Une ligne par entité nommée placée (`Transform`) ou portant un composant
 /// observable, triées par nom : `nom pos=(x,y) Comp Comp{..}`. Les entités
-/// nommées sans composant observé (clés, piques…) apparaissent avec leur position.
+/// nommées sans composant observé (clés, piques…) apparaissent avec leur position ;
+/// celles sans nom s'appellent `player` (le joueur) ou `#index`.
 pub fn snapshot(world: &mut World) -> String {
     let observers = observers(world);
-    let mut q = world.query::<(Entity, &Name, Option<&Transform>)>();
+    let mut q = world.query::<(Entity, Option<&Name>, Option<&Transform>, Has<crate::world::Player>)>();
     let world = &*world;
     let mut lines: Vec<String> = q
         .iter(world)
-        .filter_map(|(e, name, t)| {
+        .filter_map(|(e, name, t, player)| {
             let comps: Vec<String> = observers.iter().filter_map(|o| (o.text)(world, e)).collect();
-            (!comps.is_empty() || t.is_some()).then(|| line(name, t, &comps, world))
+            let label = match name {
+                Some(n) => n.as_str().to_owned(),
+                None if player => "player".into(),
+                None if !comps.is_empty() => format!("#{}", e.index()),
+                None => return None,
+            };
+            (!comps.is_empty() || t.is_some()).then(|| line(&label, t, &comps, world))
         })
         .collect();
     lines.sort();
     lines.join("\n")
 }
 
-fn line(name: &Name, t: Option<&Transform>, comps: &[String], world: &World) -> String {
+fn line(name: &str, t: Option<&Transform>, comps: &[String], world: &World) -> String {
     let pos = t.map(|t| format!(" pos={}", t.translation.truncate().value(world)));
     let line = format!("{name}{} {}", pos.unwrap_or_default(), comps.join(" "));
     line.trim_end().into()
