@@ -49,6 +49,8 @@ Méthode de chasse aux bugs (contournements, ordre, limites, respawn) :
 - `spawn_player(spawn_point)` : fait apparaître le joueur au point nommé
   (ex. `"room1/start"`). Erreur si le point n'existe pas. Les points disponibles
   sont les lignes `SpawnPoint` de `snapshot()`.
+  Rappeler `spawn_player` remplace le joueur existant (un seul joueur à la fois) :
+  pratique pour repartir d'un point entre deux essais.
 - `player()` → `.pos()` : map `#{x, y}` (flottants, centre du joueur, y vers le haut)
 - `player()` / `entity(name)` → `.get(comp)` : valeur du composant observable `comp`
   (son nom de type, tel qu'affiché par `snapshot()`), `()` s'il est absent de l'entité.
