@@ -18,7 +18,8 @@ pub struct Hazard {
     pub size: Vec2,
 }
 
-/// Checkpoint activé au contact.
+/// Checkpoint activé quand le joueur passe sa verticale, à n'importe quelle hauteur
+/// (sinon un saut le franchit sans l'activer).
 #[derive(Component)]
 pub struct Checkpoint {
     pub size: Vec2,
@@ -49,7 +50,8 @@ fn activate_checkpoints(
 ) {
     for (pt, mut at) in &mut players {
         for (name, t, c) in &checkpoints {
-            if touches(pt, t, c.size) && at.name != name.as_str() {
+            let crossed = (pt.translation.x - t.translation.x).abs() <= (PLAYER_SIZE.x + c.size.x) / 2.0;
+            if crossed && at.name != name.as_str() {
                 *at = RespawnAt { name: name.as_str().into(), pos: t.translation.truncate() };
                 out.write(GameEvent { kind: "checkpoint".into(), detail: at.name.clone() });
             }
