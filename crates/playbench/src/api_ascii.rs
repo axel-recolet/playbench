@@ -2,6 +2,8 @@
 
 use crate::api::{RhaiResult, player_entity};
 use crate::ascii::{Glyph, View, render};
+use crate::footprint::footprint;
+use crate::observe::all_observed;
 use crate::script::{Session, Shared};
 use crate::world::Player;
 use bevy::prelude::*;
@@ -48,19 +50,23 @@ fn view_text(world: &mut World, cols: i64, rows: i64) -> RhaiResult<String> {
 {shown}") })
 }
 
-/// Sprites de taille connue : `#` pour les grands ou sans nom (sols, murs), première
-/// lettre du nom pour les petits, `@` pour le joueur ; dessinés dans cet ordre.
+/// Sprites et meshes 2D : `#` pour les grands ou anonymes (sols, murs), première
+/// lettre du nom (à défaut, du premier composant observé) pour les petits, `@` pour
+/// le joueur ; dessinés dans cet ordre.
 fn glyphs(world: &mut World) -> (Vec<Glyph>, Vec<(char, String)>) {
-    let mut q = world.query::<(&Sprite, &Transform, Option<&Name>, Has<Player>)>();
+    let mut q = world.query_filtered::<(Entity, &Transform, Option<&Name>, Has<Player>), Or<(With<Sprite>, With<Mesh2d>)>>();
+    let world = &*world;
     let (mut big, mut small, mut player, mut legend) = (vec![], vec![], vec![], vec![]);
-    for (sprite, t, name, is_player) in q.iter(world) {
-        let Some(size) = sprite.custom_size else { continue };
+    for (e, t, name, is_player) in q.iter(world) {
+        let Some(size) = footprint(world, e) else { continue };
         let center = t.translation.truncate();
-        let letter = name.filter(|_| size.max_element() <= 2.0 * CELL).and_then(|n| initial(n.as_str()));
+        let label = name.map(|n| n.as_str().to_owned()).or_else(|| observed_label(world, e));
+        let label = label.filter(|_| size.max_element() <= 2.0 * CELL);
+        let letter = label.as_deref().and_then(initial);
         match (is_player, letter) {
             (true, _) => player.push(Glyph { ch: '@', center, size }),
             (false, Some(ch)) => {
-                legend.push((ch, name.map_or(String::new(), |n| n.as_str().into())));
+                legend.push((ch, label.unwrap_or_default()));
                 small.push(Glyph { ch, center, size });
             }
             (false, None) => big.push(Glyph { ch: '#', center, size }),
@@ -69,6 +75,11 @@ fn glyphs(world: &mut World) -> (Vec<Glyph>, Vec<(char, String)>) {
     legend.sort();
     legend.dedup();
     (big.into_iter().chain(small).chain(player).collect(), legend)
+}
+
+/// Nom du premier composant observé d'une entité sans `Name` (ex. `"Ball"`).
+fn observed_label(world: &World, e: Entity) -> Option<String> {
+    all_observed(world, e).into_iter().map(|(n, _)| n).find(|n| *n != "Player").map(Into::into)
 }
 
 /// Légende `a=nom1,nom2 b=nom3` à partir de paires triées par lettre.

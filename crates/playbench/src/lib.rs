@@ -16,6 +16,7 @@ mod api_screenshot;
 mod api_time;
 pub mod ascii;
 mod explore;
+mod footprint;
 pub mod input;
 pub mod keyboard;
 pub mod observe;

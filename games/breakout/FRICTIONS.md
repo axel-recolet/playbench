@@ -10,7 +10,7 @@ moins de changements possible : les lignes marquées « Playbench » dans `src/m
 | 3 | Pas de composant `Player` : `player()` échoue | `#[require(Player)]` sur la raquette (1 ligne) | acceptable |
 | 4 | Entités sans `Name` (balle, briques) invisibles pour `entities_with` | `derive(Observable)` + `observe::<T>()` (2 lignes par composant) | **corrigée** : entités sans nom incluses |
 | 5 | Ressources (`Score`) illisibles depuis Rhai | aucun | à faire (`entities_with("Brick").len()` suffit ici) |
-| 6 | Pas de vue ASCII : sprites dimensionnés par `Transform::scale`, pas `custom_size` | aucun | point 6 de la feuille de route |
+| 6 | Pas de vue ASCII : sprites dimensionnés par `Transform::scale`, pas `custom_size` | aucun | **corrigée** : taille × `scale`, meshes 2D, initiale du composant observé (`b=Ball`) ; plus de capture tentée sans GPU |
 | 7 | Le pas fixe du jeu (64 Hz) est remplacé par celui de Playbench (60 Hz) | aucun (le jeu change un peu) | à décider |
 | 8 | Journaux bruyants sans fenêtre (rendu absent) | aucun | **corrigée** : masqués par `default_plugins(true)` |
 | 10 | `--record` n'enregistrait que `VirtualInput` (replay vide) et écrivait `spawn_player("spawn")` sans point d'apparition | aucun | **corrigée** : touches enregistrées si aucune action, pas de `spawn_player` sans point |

@@ -30,3 +30,14 @@ fn default_plugins_sans_fenetre_executent_un_scenario() {
     let r = run_script(app, "t.rhai", r#"step(5); assert(player().pos().x == 0.0, "ok");"#);
     assert!(r.passed, "{}", r.summary());
 }
+
+#[test]
+fn sans_gpu_pas_de_capture_au_premier_echec() {
+    let mut app = App::new();
+    app.add_plugins((playbench::default_plugins(true), PlaybenchPlugin::stepped()));
+    app.add_systems(Startup, |mut c: Commands| {
+        c.spawn((Player, Transform::default()));
+    });
+    let r = run_script(app, "t.rhai", r#"assert(false, "échec");"#);
+    assert!(!r.events.iter().any(|e| e.kind.starts_with("screenshot")), "{:?}", r.events);
+}
