@@ -3,7 +3,7 @@
 //! Exemple officiel de Bevy 0.17.3 (`examples/games/breakout.rs`, MIT OR Apache-2.0,
 //! voir LICENSE-MIT), copié pour vérifier que Playbench marche sur un jeu qu'on n'a pas
 //! écrit. Changements : module `stepping` retiré, API Bevy 0.20, et les lignes marquées
-//! « Playbench » (voir FRICTIONS.md).
+//! « Playbench » (voir FRICTIONS.md). Gameplay ajouté (lignes marquées) : 3 vies.
 
 use playbench::observe::ObserveAppExt; // Playbench
 use bevy::{
@@ -20,6 +20,9 @@ const PADDLE_SPEED: f32 = 500.0;
 const PADDLE_PADDING: f32 = 10.0;
 
 // We set the z-value of the ball to 1 so it renders on top in the case of overlapping sprites.
+// Gameplay ajouté : vies au départ (le bas de l'arène est ouvert).
+const LIVES: u32 = 3;
+
 const BALL_STARTING_POSITION: Vec3 = Vec3::new(0.0, -50.0, 1.0);
 const BALL_DIAMETER: f32 = 30.;
 const BALL_SPEED: f32 = 400.0;
@@ -61,6 +64,7 @@ fn main() {
         .observe::<Ball>()
         .observe::<Brick>()
         .observe::<Velocity>()
+        .observe::<Lives>()
         .insert_resource(Score(0))
         .insert_resource(ClearColor(BACKGROUND_COLOR))
         .add_systems(Startup, setup)
@@ -68,7 +72,7 @@ fn main() {
         // which runs at 64 Hz by default
         .add_systems(
             FixedUpdate,
-            (apply_velocity, move_paddle, check_for_collisions)
+            (apply_velocity, move_paddle, check_for_collisions, lose_ball)
                 // `chain`ing systems together runs them in order
                 .chain(),
         )
@@ -110,8 +114,7 @@ struct Wall;
 enum WallLocation {
     Left,
     Right,
-    Bottom,
-    Top,
+    Top, // Gameplay ajouté : plus de mur en bas
 }
 
 impl WallLocation {
@@ -120,7 +123,6 @@ impl WallLocation {
         match self {
             WallLocation::Left => Vec2::new(LEFT_WALL, 0.),
             WallLocation::Right => Vec2::new(RIGHT_WALL, 0.),
-            WallLocation::Bottom => Vec2::new(0., BOTTOM_WALL),
             WallLocation::Top => Vec2::new(0., TOP_WALL),
         }
     }
@@ -137,7 +139,7 @@ impl WallLocation {
             WallLocation::Left | WallLocation::Right => {
                 Vec2::new(WALL_THICKNESS, arena_height + WALL_THICKNESS)
             }
-            WallLocation::Bottom | WallLocation::Top => {
+            WallLocation::Top => {
                 Vec2::new(arena_width + WALL_THICKNESS, WALL_THICKNESS)
             }
         }
@@ -165,6 +167,10 @@ impl Wall {
         )
     }
 }
+
+/// Gameplay ajouté : vies restantes, portées par la raquette.
+#[derive(Component, playbench::observe::Observable)]
+struct Lives(u32);
 
 // This resource tracks the game's score
 #[derive(Resource, Deref, DerefMut)]
@@ -199,6 +205,7 @@ fn setup(
         },
         Paddle,
         Collider,
+        Lives(LIVES), // Gameplay ajouté
     ));
 
     // Ball
@@ -239,7 +246,7 @@ fn setup(
     // Walls
     commands.spawn(Wall::new(WallLocation::Left));
     commands.spawn(Wall::new(WallLocation::Right));
-    commands.spawn(Wall::new(WallLocation::Bottom));
+    // Gameplay ajouté : pas de mur en bas, la balle peut être perdue.
     commands.spawn(Wall::new(WallLocation::Top));
 
     // Bricks
@@ -330,10 +337,32 @@ fn apply_velocity(mut query: Query<(&mut Transform, &Velocity)>, time: Res<Time>
 
 fn update_scoreboard(
     score: Res<Score>,
+    lives: Single<&Lives>, // Gameplay ajouté
     score_root: Single<Entity, (With<ScoreboardUi>, With<Text>)>,
     mut writer: TextUiWriter,
 ) {
-    *writer.text(*score_root, 1) = score.to_string();
+    *writer.text(*score_root, 1) = format!("{}   Vies : {}", **score, lives.0);
+}
+
+/// Gameplay ajouté : une balle sous l'arène coûte une vie et repart du centre ;
+/// sans vie, elle disparaît (partie finie).
+fn lose_ball(
+    mut commands: Commands,
+    mut lives: Single<&mut Lives>,
+    mut balls: Query<(Entity, &mut Transform, &mut Velocity), With<Ball>>,
+) {
+    for (ball, mut transform, mut velocity) in &mut balls {
+        if transform.translation.y > BOTTOM_WALL - BALL_DIAMETER {
+            continue;
+        }
+        lives.0 = lives.0.saturating_sub(1);
+        if lives.0 == 0 {
+            commands.entity(ball).despawn();
+        } else {
+            transform.translation = BALL_STARTING_POSITION;
+            velocity.0 = INITIAL_BALL_DIRECTION.normalize() * BALL_SPEED;
+        }
+    }
 }
 
 fn check_for_collisions(
