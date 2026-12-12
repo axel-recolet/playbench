@@ -98,6 +98,11 @@ fn spawn_player(s: &Shared, at: &str) -> RhaiResult<()> {
         .map(|t| t.translation.truncate())
         .ok_or_else(|| format!("point d'apparition inconnu : {at}"))?;
     let spawner = world.get_resource::<PlayerSpawner>().ok_or("le jeu n'a pas de PlayerSpawner")?.0;
+    // Un seul joueur : un nouvel appel remplace l'ancien (et ses enfants).
+    let old: Vec<Entity> = world.query_filtered::<Entity, With<Player>>().iter(world).collect();
+    for e in old {
+        world.despawn(e);
+    }
     spawner(world, point);
     Ok(())
 }
