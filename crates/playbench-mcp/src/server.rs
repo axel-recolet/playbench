@@ -9,6 +9,9 @@ use serde::Deserialize;
 /// Documentation de l'API Rhai, embarquée à la compilation.
 pub const API_DOCS: &str = include_str!("../../../docs/api.md");
 
+/// Méthode de chasse aux bugs, envoyée comme instructions du serveur.
+pub const METHOD: &str = include_str!("../../../docs/methode.md");
+
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct RunScriptArgs {
     /// Code du scénario Rhai (voir get_api_docs).
@@ -83,7 +86,7 @@ impl Playbench {
 
     #[tool(description = "Renvoie la documentation de l'API de scénario Rhai.")]
     async fn get_api_docs(&self) -> Result<CallToolResult, ErrorData> {
-        Ok(CallToolResult::success(vec![ContentBlock::text(API_DOCS)]))
+        Ok(CallToolResult::success(vec![ContentBlock::text(format!("{METHOD}\n{API_DOCS}"))]))
     }
 }
 
@@ -91,5 +94,17 @@ impl Playbench {
 impl ServerHandler for Playbench {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_instructions(METHOD)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn les_instructions_portent_la_methode() {
+        let info = Playbench::new().get_info();
+        assert!(info.instructions.unwrap().contains("Contournement de prérequis"));
     }
 }
