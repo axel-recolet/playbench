@@ -11,3 +11,7 @@ réappliquer pour vérifier que `explore` les retrouve seul :
 ```
 git apply games/dungeon-keys/bugs/tous_les_bugs.patch   # puis git checkout -- games/dungeon-keys/src
 ```
+
+- `ennemi_accelere.patch` : l'ennemi de la salle 4 accélère de 25 % à chaque demi-tour
+  (téléporté entre ses bornes vers la frame 900). Bug inconnu des scénarios, utilisé pour le
+  playtest à l'aveugle via MCP (`docs/playtests/2026-12-12-aveugle.md`) : trouvé par l'agent.

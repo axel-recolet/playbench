@@ -1,0 +1,12 @@
+diff --git a/games/dungeon-keys/src/room4.rs b/games/dungeon-keys/src/room4.rs
+index 1439545..4ddc0ca 100644
+--- a/games/dungeon-keys/src/room4.rs
++++ b/games/dungeon-keys/src/room4.rs
+@@ -58,6 +58,7 @@ fn patrol(mut q: Query<(&mut Patrol, &mut Transform)>, obstacles: Obstacles) {
+         } else if t.translation.x <= p.left || t.translation.x >= p.right {
+             t.translation.x = t.translation.x.clamp(p.left, p.right);
+             p.dir = -p.dir;
++            p.speed *= 1.25;
+         }
+     }
+ }
