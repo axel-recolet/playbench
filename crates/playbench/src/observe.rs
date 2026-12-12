@@ -199,8 +199,9 @@ pub fn all_observed(world: &World, e: Entity) -> Vec<(&'static str, Dynamic)> {
     observers(world).iter().filter_map(|o| Some((o.name, (o.dynamic)(world, e)?))).collect()
 }
 
-/// Une ligne par entité nommée portant au moins un composant observable,
-/// triées par nom : `nom pos=(x,y) Comp Comp{..}`.
+/// Une ligne par entité nommée placée (`Transform`) ou portant un composant
+/// observable, triées par nom : `nom pos=(x,y) Comp Comp{..}`. Les entités
+/// nommées sans composant observé (clés, piques…) apparaissent avec leur position.
 pub fn snapshot(world: &mut World) -> String {
     let observers = observers(world);
     let mut q = world.query::<(Entity, &Name, Option<&Transform>)>();
@@ -209,7 +210,7 @@ pub fn snapshot(world: &mut World) -> String {
         .iter(world)
         .filter_map(|(e, name, t)| {
             let comps: Vec<String> = observers.iter().filter_map(|o| (o.text)(world, e)).collect();
-            (!comps.is_empty()).then(|| line(name, t, &comps, world))
+            (!comps.is_empty() || t.is_some()).then(|| line(name, t, &comps, world))
         })
         .collect();
     lines.sort();
@@ -218,5 +219,6 @@ pub fn snapshot(world: &mut World) -> String {
 
 fn line(name: &Name, t: Option<&Transform>, comps: &[String], world: &World) -> String {
     let pos = t.map(|t| format!(" pos={}", t.translation.truncate().value(world)));
-    format!("{name}{} {}", pos.unwrap_or_default(), comps.join(" "))
+    let line = format!("{name}{} {}", pos.unwrap_or_default(), comps.join(" "));
+    line.trim_end().into()
 }

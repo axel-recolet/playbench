@@ -16,6 +16,10 @@ pub(crate) struct PlayerHandle(pub(crate) Shared);
 pub(crate) fn engine(session: &Shared) -> Engine {
     let mut engine = Engine::new();
     let s = session.clone();
+    engine.on_print(move |text| print_event(&s, text));
+    let s = session.clone();
+    engine.on_debug(move |text, _, _| print_event(&s, text));
+    let s = session.clone();
     engine.register_fn("step", move |n: i64| step(&s, n));
     let s = session.clone();
     engine.register_fn("press", move |action: &str, n: i64| press(&s, action, n));
@@ -119,6 +123,18 @@ fn player_get(s: &Shared, comp: &str) -> RhaiResult<Dynamic> {
     let world = s.app.world_mut();
     let player = player_entity(world)?;
     Ok(get_observed(world, player, comp)?)
+}
+
+/// Longueur maximale d'un `print` dans le rapport (le rapport reste court).
+const PRINT_MAX: usize = 300;
+
+/// `print`/`debug` Rhai : événement `print` du rapport, tronqué.
+fn print_event(s: &Shared, text: &str) {
+    let mut detail: String = text.chars().take(PRINT_MAX).collect();
+    if text.chars().count() > PRINT_MAX {
+        detail.push('…');
+    }
+    s.borrow_mut().report.event("print", &detail);
 }
 
 /// Résumé de l'état sémantique, renvoyé au script et ajouté au rapport.
