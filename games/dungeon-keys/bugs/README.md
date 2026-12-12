@@ -20,3 +20,8 @@ git apply games/dungeon-keys/bugs/tous_les_bugs.patch   # puis git checkout -- g
   clé (bug du playtest à l'aveugle, raté par l'agent). `scenarios/10_explore_lock.rhai`
   (invariant de progression + `explore` depuis `room2/key_side`) le trouve avec la
   graine 1 sur 4.
+
+- `porte_refermee.patch` : la porte consomme la clé, et toute mort la referme sans rendre
+  la clé ; mourir entre la porte et `checkpoint_mid` bloque la partie (x=1424). Bug de
+  séquence nouveau, décrit nulle part dans la doc, pour le playtest n°3
+  (`docs/playtests/2026-12-12-aveugle-3.md`).
